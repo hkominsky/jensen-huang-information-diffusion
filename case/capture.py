@@ -157,6 +157,9 @@ def main() -> None:
         print(f"{len(counts) - len(failed)} tickers stored, {sum(n for n in counts.values() if n > 0)} new bars, "
               f"{len(failed)} failed{': ' + ', '.join(failed) if failed else ''}")
         print("\n".join(status(con)))
+        newest = con.execute("SELECT MAX(ts) FROM bars_1m_ext WHERE ticker = ?", (TICKERS[0],)).fetchone()[0]
+        if newest:  # read by the scheduled script
+            print(f"newest {TICKERS[0]} minute bar is {(datetime.now(UTC).timestamp() - newest) / 86400:.1f} days old")
 
 
 if __name__ == "__main__":

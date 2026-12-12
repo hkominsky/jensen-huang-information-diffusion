@@ -21,16 +21,11 @@ if ($code -ne 0) { $problems += "The download stopped with an error (exit $code)
 $summary = $lines | Where-Object { $_ -match 'tickers stored' } | Select-Object -Last 1
 if ($summary -match '(\d+) failed' -and [int]$Matches[1] -gt 0) { $problems += "$($Matches[1]) tickers failed." }
 
-$ageCheck = @'
-import sqlite3, time
-newest = sqlite3.connect("file:data/case-nvda.sqlite?mode=ro", uri=True).execute("SELECT MAX(ts) FROM bars_1m_ext WHERE ticker = 'NVDA'").fetchone()[0]
-print(f"{(time.time() - newest) / 86400:.1f}" if newest else "none")
-'@
-$age = (& $python -c $ageCheck 2>&1 | ForEach-Object { "$_" }) -join ' '
-if ($age -match '^[\d.]+$') {
-    if ([double]$age -gt $maxAgeDays) { $problems += "The newest NVDA minute bar is $age days old." }
+$ageLine = $lines | Where-Object { $_ -match 'minute bar is ([\d.]+) days old' } | Select-Object -Last 1
+if ($ageLine -match 'minute bar is ([\d.]+) days old') {
+    if ([double]$Matches[1] -gt $maxAgeDays) { $problems += "The newest NVDA minute bar is $($Matches[1]) days old." }
 } else {
-    $problems += "Could not read the newest bar: $age"
+    $problems += 'Could not read the age of the newest bar.'
 }
 
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm'
