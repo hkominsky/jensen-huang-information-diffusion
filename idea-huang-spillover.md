@@ -164,3 +164,8 @@ in pre-market trading.
 bar sizes was taken off the page at Hugh's request. The 5-minute results, on which the rule and
 its outcome above rest, stay in `results/spillover.json` beside the 1-minute ones.
 
+
+2026-12-12, three groups renamed. No reading is changed. At Hugh's request the code, the result
+file and the chart page now say "Chip makers" for "Chip makers and equipment", "Hardware partners"
+for "AI hardware partners" and "Customers" for "Big customers". The tickers in each group are the
+same, and the record above keeps the names it was written with.

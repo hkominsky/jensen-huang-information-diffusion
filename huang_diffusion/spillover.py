@@ -28,9 +28,9 @@ BAR = 5  # minutes
 SOURCE = "NVDA"
 GROUPS = {
     "Chip designers": ["AMD", "AVGO", "INTC", "QCOM", "MRVL", "MU"],
-    "Chip makers and equipment": ["TSM", "ASML", "AMAT", "LRCX", "KLAC"],
-    "AI hardware partners": ["SMCI", "DELL", "ANET", "VRT"],
-    "Big customers": ["MSFT", "META", "GOOGL", "AMZN", "ORCL"],
+    "Chip makers": ["TSM", "ASML", "AMAT", "LRCX", "KLAC"],
+    "Hardware partners": ["SMCI", "DELL", "ANET", "VRT"],
+    "Customers": ["MSFT", "META", "GOOGL", "AMZN", "ORCL"],
     "Other sectors": ["XLF", "XLV", "XLE", "XLI", "XLP", "XLU", "XLY", "XLB", "XLRE", "XLC"],
 }
 BIG = ("confirmed", "ouster-report", "resignation", "reinstatement", "delay-report")

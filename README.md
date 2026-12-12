@@ -46,15 +46,15 @@ news in general.
 
 The information diffusion idea, applied to this story: did NVDA's move reach linked companies
 first and unrelated sectors later? `huang_diffusion/spillover.py` follows five groups through the
-five big moments in 5-minute steps: chip designers, chip makers and equipment, AI hardware
-partners, big customers, and ten sector funds for the rest of the market.
+five big moments in 5-minute steps: chip designers, chip makers, hardware partners,
+customers, and ten sector funds for the rest of the market.
 
 - **Only the reinstatement clearly reached every related group, and it did so in the same five
   minutes.** NVDA rose 17.2% in that bar; the related groups rose 2.2% to 6.7% in the same bar.
 - **One event shows a delay.** On the report of the ouster, chip makers and hardware partners
   followed NVDA about 20 minutes later, in after-hours trading.
 - **Closer companies matched more of the move, roughly.** Hardware partners matched 44% of NVDA's
-  30-minute move across the five events, chip makers 30%, chip designers 25%, big customers 8%.
+  30-minute move across the five events, chip makers 30%, chip designers 25%, customers 8%.
   Other sectors did not move.
 - **At one minute a short delay shows.** A later look with Polygon.io's 1-minute bars found the
   related groups 2 to 6 minutes behind NVDA on the reinstatement, which 5-minute bars had hidden.

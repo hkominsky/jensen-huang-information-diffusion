@@ -443,7 +443,7 @@ function spreadFindings() {
   const box = document.getElementById("findings"), set = SET(), soon = set.soon_minutes;
   for (const old of box.querySelectorAll(".spreads")) old.remove();
   const moved = set.events.filter((e) => GROUP_NAMES.some((g) => e.groups[g].clear));
-  const lower = (g) => g.startsWith("AI") ? g : g[0].toLowerCase() + g.slice(1);
+  const lower = (g) => g[0].toLowerCase() + g.slice(1);
   for (const [lead, text] of [
     [`Other companies moved clearly in ${moved.length} of the ${set.events.length} big events.`, moved.map((e) => { const lags = GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag), late = Math.max(...lags);
       return `${e.title}: ${lags.length} of ${GROUP_NAMES.length} groups, ${late <= 0 ? `in the same ${same()}` : `up to ${late} minutes later`}.`; }).join(" ")],

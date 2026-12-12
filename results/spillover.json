@@ -12,20 +12,20 @@
    "MRVL",
    "MU"
   ],
-  "Chip makers and equipment": [
+  "Chip makers": [
    "TSM",
    "ASML",
    "AMAT",
    "LRCX",
    "KLAC"
   ],
-  "AI hardware partners": [
+  "Hardware partners": [
    "SMCI",
    "DELL",
    "ANET",
    "VRT"
   ],
-  "Big customers": [
+  "Customers": [
    "MSFT",
    "META",
    "GOOGL",
@@ -52,17 +52,17 @@
    "pass_through": 0.253317,
    "median_lag": 0.0
   },
-  "Chip makers and equipment": {
+  "Chip makers": {
    "clear": 2,
    "pass_through": 0.297075,
    "median_lag": 10.0
   },
-  "AI hardware partners": {
+  "Hardware partners": {
    "clear": 2,
    "pass_through": 0.435985,
    "median_lag": 12.5
   },
-  "Big customers": {
+  "Customers": {
    "clear": 1,
    "pass_through": 0.081864,
    "median_lag": 0.0
@@ -442,7 +442,7 @@
      ],
      "of": 6
     },
-    "Chip makers and equipment": {
+    "Chip makers": {
      "at_once": 0.005266,
      "soon": 0.00555,
      "four_hours": 0.022333,
@@ -519,7 +519,7 @@
      ],
      "of": 5
     },
-    "AI hardware partners": {
+    "Hardware partners": {
      "at_once": -0.019659,
      "soon": -0.018536,
      "four_hours": 0.00164,
@@ -595,7 +595,7 @@
      ],
      "of": 4
     },
-    "Big customers": {
+    "Customers": {
      "at_once": 0.006212,
      "soon": 0.00293,
      "four_hours": 0.02169,
@@ -3097,7 +3097,7 @@
      ],
      "of": 6
     },
-    "Chip makers and equipment": {
+    "Chip makers": {
      "at_once": -0.017976,
      "soon": -0.032403,
      "four_hours": -0.01655,
@@ -3174,7 +3174,7 @@
      ],
      "of": 5
     },
-    "AI hardware partners": {
+    "Hardware partners": {
      "at_once": -0.024479,
      "soon": -0.045578,
      "four_hours": -0.029602,
@@ -3251,7 +3251,7 @@
      ],
      "of": 4
     },
-    "Big customers": {
+    "Customers": {
      "at_once": -0.003742,
      "soon": -0.00343,
      "four_hours": -0.003567,
@@ -5753,7 +5753,7 @@
      ],
      "of": 6
     },
-    "Chip makers and equipment": {
+    "Chip makers": {
      "at_once": -0.00656,
      "soon": -0.013267,
      "four_hours": 0.018403,
@@ -5831,7 +5831,7 @@
      ],
      "of": 5
     },
-    "AI hardware partners": {
+    "Hardware partners": {
      "at_once": -0.014429,
      "soon": -0.02736,
      "four_hours": 0.029732,
@@ -5908,7 +5908,7 @@
      ],
      "of": 4
     },
-    "Big customers": {
+    "Customers": {
      "at_once": 0.001774,
      "soon": 0.000631,
      "four_hours": 0.017919,
@@ -8419,7 +8419,7 @@
      ],
      "of": 6
     },
-    "Chip makers and equipment": {
+    "Chip makers": {
      "at_once": 0.067279,
      "soon": 0.091423,
      "four_hours": 0.068623,
@@ -8497,7 +8497,7 @@
      ],
      "of": 5
     },
-    "AI hardware partners": {
+    "Hardware partners": {
      "at_once": 0.052233,
      "soon": 0.105731,
      "four_hours": 0.082407,
@@ -8574,7 +8574,7 @@
      ],
      "of": 4
     },
-    "Big customers": {
+    "Customers": {
      "at_once": 0.021744,
      "soon": 0.03619,
      "four_hours": 0.02742,
@@ -11085,7 +11085,7 @@
      ],
      "of": 6
     },
-    "Chip makers and equipment": {
+    "Chip makers": {
      "at_once": -0.009721,
      "soon": -0.00625,
      "four_hours": -0.009265,
@@ -11163,7 +11163,7 @@
      ],
      "of": 5
     },
-    "AI hardware partners": {
+    "Hardware partners": {
      "at_once": -0.008077,
      "soon": -0.005019,
      "four_hours": -0.007506,
@@ -11240,7 +11240,7 @@
      ],
      "of": 4
     },
-    "Big customers": {
+    "Customers": {
      "at_once": -0.00473,
      "soon": -0.001912,
      "four_hours": -0.015598,
@@ -13544,17 +13544,17 @@
     "pass_through": 0.243139,
     "median_lag": 0.0
    },
-   "Chip makers and equipment": {
+   "Chip makers": {
     "clear": 1,
     "pass_through": 0.230706,
     "median_lag": 0.0
    },
-   "AI hardware partners": {
+   "Hardware partners": {
     "clear": 2,
     "pass_through": 0.404595,
     "median_lag": 5.0
    },
-   "Big customers": {
+   "Customers": {
     "clear": 1,
     "pass_through": 0.096296,
     "median_lag": 0.0
@@ -13580,20 +13580,20 @@
     "MRVL",
     "MU"
    ],
-   "Chip makers and equipment": [
+   "Chip makers": [
     "TSM",
     "ASML",
     "AMAT",
     "LRCX",
     "KLAC"
    ],
-   "AI hardware partners": [
+   "Hardware partners": [
     "SMCI",
     "DELL",
     "ANET",
     "VRT"
    ],
-   "Big customers": [
+   "Customers": [
     "MSFT",
     "META",
     "GOOGL",
@@ -13620,17 +13620,17 @@
     "pass_through": 0.260905,
     "median_lag": 3.0
    },
-   "Chip makers and equipment": {
+   "Chip makers": {
     "clear": 2,
     "pass_through": 0.306099,
     "median_lag": 9.5
    },
-   "AI hardware partners": {
+   "Hardware partners": {
     "clear": 2,
     "pass_through": 0.501832,
     "median_lag": 10.5
    },
-   "Big customers": {
+   "Customers": {
     "clear": 1,
     "pass_through": 0.076094,
     "median_lag": 3.0
@@ -14730,7 +14730,7 @@
       ],
       "of": 6
      },
-     "Chip makers and equipment": {
+     "Chip makers": {
       "at_once": 0.001156,
       "soon": 0.003805,
       "four_hours": 0.022492,
@@ -15047,7 +15047,7 @@
       ],
       "of": 5
      },
-     "AI hardware partners": {
+     "Hardware partners": {
       "at_once": -0.023617,
       "soon": -0.02144,
       "four_hours": 0.00164,
@@ -15363,7 +15363,7 @@
       ],
       "of": 4
      },
-     "Big customers": {
+     "Customers": {
       "at_once": 0.001779,
       "soon": 0.002715,
       "four_hours": 0.021667,
@@ -26265,7 +26265,7 @@
       ],
       "of": 6
      },
-     "Chip makers and equipment": {
+     "Chip makers": {
       "at_once": -0.015732,
       "soon": -0.029143,
       "four_hours": -0.016942,
@@ -26582,7 +26582,7 @@
       ],
       "of": 5
      },
-     "AI hardware partners": {
+     "Hardware partners": {
       "at_once": -0.023468,
       "soon": -0.040655,
       "four_hours": -0.02952,
@@ -26899,7 +26899,7 @@
       ],
       "of": 4
      },
-     "Big customers": {
+     "Customers": {
       "at_once": -0.003466,
       "soon": -0.002093,
       "four_hours": -0.003567,
@@ -37802,7 +37802,7 @@
       ],
       "of": 6
      },
-     "Chip makers and equipment": {
+     "Chip makers": {
       "at_once": -0.004091,
       "soon": -0.012797,
       "four_hours": 0.018949,
@@ -38120,7 +38120,7 @@
       ],
       "of": 5
      },
-     "AI hardware partners": {
+     "Hardware partners": {
       "at_once": -0.014996,
       "soon": -0.030237,
       "four_hours": 0.031566,
@@ -38437,7 +38437,7 @@
       ],
       "of": 4
      },
-     "Big customers": {
+     "Customers": {
       "at_once": -0.001934,
       "soon": 0.001599,
       "four_hours": 0.017912,
@@ -49348,7 +49348,7 @@
       ],
       "of": 6
      },
-     "Chip makers and equipment": {
+     "Chip makers": {
       "at_once": 0.043247,
       "soon": 0.100183,
       "four_hours": 0.065534,
@@ -49666,7 +49666,7 @@
       ],
       "of": 5
      },
-     "AI hardware partners": {
+     "Hardware partners": {
       "at_once": 0.033282,
       "soon": 0.142793,
       "four_hours": 0.079701,
@@ -49983,7 +49983,7 @@
       ],
       "of": 4
      },
-     "Big customers": {
+     "Customers": {
       "at_once": 0.016092,
       "soon": 0.038451,
       "four_hours": 0.025794,
@@ -60894,7 +60894,7 @@
       ],
       "of": 6
      },
-     "Chip makers and equipment": {
+     "Chip makers": {
       "at_once": 0.00324,
       "soon": -0.004099,
       "four_hours": -0.006694,
@@ -61212,7 +61212,7 @@
       ],
       "of": 5
      },
-     "AI hardware partners": {
+     "Hardware partners": {
       "at_once": 0.001885,
       "soon": 0.00164,
       "four_hours": -0.007238,
@@ -61529,7 +61529,7 @@
       ],
       "of": 4
      },
-     "Big customers": {
+     "Customers": {
       "at_once": 0.002221,
       "soon": 0.000826,
       "four_hours": -0.014195,

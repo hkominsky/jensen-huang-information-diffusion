@@ -32,9 +32,9 @@ log = logging.getLogger(__name__)
 TICKERS = [
     *("NVDA", "SPY", "QQQ", "SMH", "AMD"),
     *("AVGO", "INTC", "QCOM", "MRVL", "MU"),  # chip designers, with AMD
-    *("TSM", "ASML", "AMAT", "LRCX", "KLAC"),  # chip makers and equipment
-    *("SMCI", "DELL", "ANET", "VRT"),  # AI hardware partners
-    *("MSFT", "META", "GOOGL", "AMZN", "ORCL"),  # big customers
+    *("TSM", "ASML", "AMAT", "LRCX", "KLAC"),  # chip makers
+    *("SMCI", "DELL", "ANET", "VRT"),  # hardware partners
+    *("MSFT", "META", "GOOGL", "AMZN", "ORCL"),  # customers
     *("XLF", "XLV", "XLE", "XLI", "XLP", "XLU", "XLY", "XLB", "XLRE", "XLC"),  # other sectors
 ]
 CLOSED_AFTER = time(20, 15)  # today's bars are kept only once after-hours trading has ended
