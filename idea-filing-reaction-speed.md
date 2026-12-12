@@ -218,3 +218,44 @@ computed. The review ran the measurement on synthetic bars only.
   and 33 on 15 days in the hold-back (50 on 12 needed). Both are short of pass mark 5. The
   minimums are not changed. Unless the run's own completeness check moves the counts, both samples
   will read "too few events" and the extension is the first sample that can give a verdict.
+
+2026-12-12, outcome of the explored period and the hold-back. Each ran once, on the same code
+(hash f014c5efdcea2385) and the same data, the hold-back straight after the explored period with
+nothing changed in between. Full figures are in `results/`.
+
+**First verdict: too few events.** Neither sample reaches pass mark 5, so neither is a pass or a
+fail, and the extension is the first sample that can give a verdict. The marks below are reported
+as they came out and are not a result.
+
+- Sample. The run's completeness check (all six bars after the filing) removed 20 explored events
+  and 7 hold-back events from the first count. Explored: 103 events on 37 days (150 on 30 needed).
+  Hold-back: 26 events on 14 days (50 on 12 needed).
+
+| Mark, absolute abnormal return | Explored | Hold-back |
+|---|---|---|
+| 1. Active: [0, +30] over placebo, t | 1.52, t 2.80, met | 1.65, t 1.57, not met |
+| 2. Follows the filing: after minus before, t | 0.20, t 0.83, not met | 0.57, t 1.73, not met |
+| 3. Fast: half-life, 90% interval | 55 min (50 to 65), not met | 65 min (45 to 90), not met |
+| 4. Broad: both halves positive | met | met |
+
+| Mark, volume (variant 1) | Explored | Hold-back |
+|---|---|---|
+| 1. Active | 2.17, t 3.07, met | 2.08, t 1.89, not met |
+| 2. Follows the filing | 0.05, t 0.09, not met | 0.33, t 1.03, not met |
+| 3. Fast | 45 min (35 to 55), not met | 45 min (15 to 70), not met |
+| 4. Broad | met | met |
+
+- What the explored curve looks like: the event ratio is already about 1.5 to 1.7 an hour before
+  the filing against a placebo near 1.3, rises to about 2.4 in the bar containing the filing and
+  the next one, and is still about 1.5 to 1.9 two hours later. Trading on these days is unusual
+  before, during and after, with a short bump at the filing. That is why mark 2 is not met and the
+  half-life sits near the middle of the two hours.
+- Variant 2, explored, descriptive: results filings (item 2.02, 25 events) are the most active and
+  are more active in the 30 minutes before the filing (3.34) than after (2.90), against a placebo
+  of 1.33. Disclosure 52 events, 1.85 after and 1.49 before; people 15 events, 1.54 and 1.08; deals
+  11 events, 1.37 and 0.87. The hold-back has 1 results filing, too few to say anything.
+- Variant 3, explored, descriptive: with a press release exhibit (71 events) 2.29 after and 2.03
+  before, placebo 1.32; without one (32 events) 1.37 after and 1.25 before, placebo 1.31.
+- Nothing is changed in response: the rule, the pass marks, the minimums and the extension end
+  date stay as written. The hold-back is used and is not rerun. Bars keep being stored for the
+  extension, which runs once after 2027-02-12.
