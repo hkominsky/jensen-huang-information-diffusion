@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filing reaction speed: results</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced;
+}
+html, body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; font-weight: 650; }
+h2 { font-size: 17px; margin: 36px 0 10px; font-weight: 650; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.sub { color: var(--text-secondary); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.verdict { display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 8px; }
+.verdict strong { display: block; font-size: 17px; }
+.icon { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; }
+.tile .num { font-size: 30px; font-weight: 650; line-height: 1.15; }
+.tile .lab { color: var(--text-secondary); font-size: 13px; }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); margin: 8px 0 6px; position: relative; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--text-secondary); border-radius: 3px; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 0 0 12px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: var(--surface-1);
+  color: var(--text-secondary); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+.seg button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.panel h3 { font-size: 15px; margin: 0; font-weight: 650; }
+.panel .sub { font-size: 13px; margin: 0 0 6px; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend svg { flex: none; }
+.plot svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary);
+  font-variant-numeric: tabular-nums; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: none; z-index: 2; }
+.tip b { font-weight: 650; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; }
+.tip .row span:first-child { color: var(--text-secondary); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.status svg { width: 14px; height: 14px; flex: none; }
+.detail { color: var(--text-secondary); font-size: 13px; display: block; }
+.scroll { overflow-x: auto; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+footer { margin-top: 36px; color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+  <h1>How quickly does a stock's price absorb an 8-K filing?</h1>
+  <p class="sub">S&amp;P 1500 companies, 5-minute bars, 8-K filings accepted by SEC EDGAR between 09:30 and 15:30 New York time.</p>
+
+  <div class="card verdict">
+    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 1.5 17h17L10 2Z" fill="var(--warning)"/><path d="M10 7.5v4.5M10 14.3v.2" stroke="#0b0b0b" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div>
+      <strong>No verdict: too few events</strong>
+      <span id="verdict-text"></span>
+    </div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Trading around the filing</h2>
+  <p class="sub" id="chart-sub"></p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Measure">
+      <button type="button" data-measure="abs_return" aria-pressed="true">Price moves</button>
+      <button type="button" data-measure="volume" aria-pressed="false">Volume</button>
+    </div>
+    <div class="legend">
+      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round"/></svg>Days with a filing</span>
+      <span><svg width="22" height="10" aria-hidden="true"><rect x="1" y="1" width="20" height="8" fill="var(--series-1)" opacity="0.14"/></svg>Plus or minus one standard error</span>
+      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>Same stocks, same time of day, no filing</span>
+    </div>
+  </div>
+  <div class="panels" id="panels"></div>
+  <details>
+    <summary>Show the numbers as a table</summary>
+    <div class="scroll card" style="margin-top:8px"><table id="data-table"></table></div>
+  </details>
+
+  <h2>Pass marks</h2>
+  <p class="sub">Fixed before any data was seen. With too few events they are shown as they came out and are not a result.</p>
+  <div class="scroll card"><table id="marks"></table></div>
+
+  <footer>
+    Each sample ran once. The rule, the pass marks and what would count as failure are in
+    <code>idea-filing-reaction-speed.md</code>. Built from <code>results/*.json</code> by <code>report/build_report.py</code>.
+  </footer>
+</main>
+</div>
+<script>
+const DATA = __DATA__;
+const MEASURES = {
+  abs_return: {label: "Price moves", unit: "size of the price move, as a multiple of the stock's usual move at that time of day"},
+  volume: {label: "Volume", unit: "shares traded, as a multiple of the stock's usual volume at that time of day"},
+};
+let measure = "abs_return";
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs = {}, text) => {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const html = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const f2 = (v) => v.toFixed(2);
+const offsetLabel = (m) => m === 0 ? "the bar containing the filing" : (m < 0 ? `${-m} min before` : `${m} min after`);
+
+function niceMax(v) { const steps = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20]; return steps.find((s) => s >= v) || Math.ceil(v); }
+
+function yMax() {
+  let top = 0;
+  for (const s of DATA) { const c = s.measures[measure].curve; c.mean_ratio.forEach((v, i) => { top = Math.max(top, v + c.se_unclustered[i]); }); }
+  return niceMax(Math.min(top, 8));
+}
+
+function drawPanel(sample, top) {
+  const m = sample.measures[measure], c = m.curve, xs = c.offsets_min;
+  const W = 520, H = 300, L = 34, R = 14, T = 14, B = 40;
+  const x = (v) => L + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - L - R);
+  const y = (v) => T + (1 - Math.min(v, top) / top) * (H - T - B);
+  const panel = html("div", "card panel");
+  panel.append(html("h3", "", sample.title), html("p", "sub", `${sample.dates} · ${m.n_events} filings on ${m.n_days} days`));
+  const plot = html("div", "plot"); panel.append(plot);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `${sample.title}: ${MEASURES[measure].label.toLowerCase()} around the filing compared with days without a filing`});
+  plot.append(svg);
+  const step = top <= 4 ? 1 : top <= 8 ? 2 : 4;
+  for (let v = 0; v <= top; v += step) {
+    svg.append(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
+    svg.append(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, v === 0 ? "0" : `${v}×`));
+  }
+  for (const v of [-60, -30, 0, 30, 60, 90]) {
+    svg.append(el("text", {x: x(v), y: H - B + 16, "text-anchor": "middle"}, v === 0 ? "0" : (v > 0 ? `+${v}` : `${v}`)));
+  }
+  svg.append(el("text", {x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle"}, "Minutes from the filing"));
+  // the filing: a hairline at the start of the bar that contains it
+  svg.append(el("line", {x1: x(0), x2: x(0), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1}));
+  svg.append(el("text", {x: x(0) + 5, y: T + 9}, "Filing accepted"));
+  // standard-error band
+  const up = xs.map((v, i) => `${x(v)},${y(c.mean_ratio[i] + c.se_unclustered[i])}`);
+  const down = xs.map((v, i) => `${x(v)},${y(Math.max(c.mean_ratio[i] - c.se_unclustered[i], 0))}`).reverse();
+  svg.append(el("polygon", {points: up.concat(down).join(" "), fill: "var(--series-1)", opacity: 0.14}));
+  // placebo: the reference, dashed, never a series color
+  svg.append(el("polyline", {points: xs.map((v, i) => `${x(v)},${y(c.placebo[i])}`).join(" "), fill: "none",
+    stroke: "var(--text-secondary)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}));
+  svg.append(el("polyline", {points: xs.map((v, i) => `${x(v)},${y(c.mean_ratio[i])}`).join(" "), fill: "none",
+    stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+  // values above the scale are marked, not hidden
+  xs.forEach((v, i) => { if (c.mean_ratio[i] > top) svg.append(el("text", {x: x(v), y: T - 3, "text-anchor": "middle"}, `${f2(c.mean_ratio[i])}×`)); });
+  // hover layer
+  const cross = el("line", {y1: T, y2: H - B, stroke: "var(--text-secondary)", "stroke-width": 1, visibility: "hidden"});
+  const dot = el("circle", {r: 4.5, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden"});
+  const dot2 = el("circle", {r: 3.5, fill: "var(--text-secondary)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden"});
+  const hit = el("rect", {x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent"});
+  svg.append(cross, dot2, dot, hit);
+  const tip = html("div", "tip"); plot.append(tip);
+  const show = (evt) => {
+    const box = svg.getBoundingClientRect(), px = (evt.clientX - box.left) / box.width * W;
+    let i = 0; xs.forEach((v, k) => { if (Math.abs(x(v) - px) < Math.abs(x(xs[i]) - px)) i = k; });
+    cross.setAttribute("x1", x(xs[i])); cross.setAttribute("x2", x(xs[i])); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(xs[i])); dot.setAttribute("cy", y(c.mean_ratio[i])); dot.setAttribute("visibility", "visible");
+    dot2.setAttribute("cx", x(xs[i])); dot2.setAttribute("cy", y(c.placebo[i])); dot2.setAttribute("visibility", "visible");
+    tip.replaceChildren();
+    const head = html("b", "", xs[i] === 0 ? "The bar containing the filing" : offsetLabel(xs[i])); tip.append(head);
+    for (const [k, v] of [["Days with a filing", `${f2(c.mean_ratio[i])}×`], ["Standard error", `± ${f2(c.se_unclustered[i])}`],
+                          ["No filing", `${f2(c.placebo[i])}×`], ["Filings in this bar", `${c.n[i]}`]]) {
+      const row = html("div", "row"); row.append(html("span", "", k), html("span", "", v)); tip.append(row);
+    }
+    tip.style.display = "block";
+    const left = x(xs[i]) / W * box.width;
+    tip.style.left = `${left > box.width / 2 ? left - tip.offsetWidth - 12 : left + 12}px`;
+    tip.style.top = "8px";
+  };
+  const hide = () => { for (const n of [cross, dot, dot2]) n.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+  return panel;
+}
+
+function drawTable() {
+  const t = document.getElementById("data-table"); t.replaceChildren();
+  const head = t.insertRow(); head.append(Object.assign(document.createElement("th"), {textContent: "Minutes from the filing"}));
+  for (const s of DATA) for (const k of ["with a filing", "no filing", "filings"]) {
+    const th = document.createElement("th"); th.className = "num"; th.textContent = `${s.title}: ${k}`; head.append(th);
+  }
+  DATA[0].measures[measure].curve.offsets_min.forEach((v, i) => {
+    const r = t.insertRow(); r.insertCell().textContent = v > 0 ? `+${v}` : `${v}`;
+    for (const s of DATA) { const c = s.measures[measure].curve;
+      for (const val of [f2(c.mean_ratio[i]), f2(c.placebo[i]), `${c.n[i]}`]) { const td = r.insertCell(); td.className = "num"; td.textContent = val; } }
+  });
+}
+
+const ICONS = {
+  met: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="var(--good)"/><path d="M3.8 7.2 6 9.4l4.2-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  "not met": '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="var(--critical)"/><path d="m4.5 4.5 5 5m0-5-5 5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+function markCell(td, passed, detail) {
+  const word = passed ? "met" : "not met";
+  const s = html("span", "status"); s.innerHTML = ICONS[word]; s.append(document.createTextNode(passed ? "Met" : "Not met"));
+  td.append(s, html("span", "detail", detail));
+}
+function drawMarks() {
+  const t = document.getElementById("marks"); t.replaceChildren();
+  const head = t.insertRow(); head.append(Object.assign(document.createElement("th"), {textContent: "Pass mark"}));
+  for (const s of DATA) head.append(Object.assign(document.createElement("th"), {textContent: s.title}));
+  const rows = [
+    ["Unusually active in the 30 minutes after the filing", "At least 1.15 times a normal day, t of 2 or more",
+      (k) => [k.active.passed, `${f2(k.active.ratio_to_placebo)} times normal, t ${f2(k.active.t)}`]],
+    ["More active after the filing than in the 30 minutes before", "t of 2 or more on the difference",
+      (k) => [k.follows_filing.passed, `difference ${f2(k.follows_filing.mean_difference)}, t ${f2(k.follows_filing.t)}`]],
+    ["Half of the two-hour reaction within 30 minutes", "Half-life of 30 minutes or less",
+      (k) => [k.fast.passed, `${k.fast.curve_half_life_min} min (90% interval ${k.fast.interval90[0]} to ${k.fast.interval90[1]})`]],
+    ["Seen in both large and small stocks", "Above a normal day in both halves by trading volume",
+      (k) => [k.broad.passed, `larger +${f2(k.broad.halves.high.mean_event_minus_placebo)}, smaller +${f2(k.broad.halves.low.mean_event_minus_placebo)}`]],
+  ];
+  for (const [name, rule, get] of rows) {
+    const r = t.insertRow(); const first = r.insertCell(); first.append(document.createTextNode(name), html("span", "detail", rule));
+    for (const s of DATA) { const [passed, detail] = get(s.measures[measure].marks); markCell(r.insertCell(), passed, detail); }
+  }
+  const r = t.insertRow(); const first = r.insertCell(); first.append(document.createTextNode("Enough events"), html("span", "detail", "Below the minimum the sample is neither a pass nor a fail"));
+  for (const s of DATA) { const m = s.measures[measure]; markCell(r.insertCell(), m.n_events >= m.min_events && m.n_days >= m.min_days,
+    `${m.n_events} of ${m.min_events} filings, ${m.n_days} of ${m.min_days} days`); }
+}
+
+function drawTiles() {
+  const box = document.getElementById("tiles"); box.replaceChildren();
+  for (const s of DATA) {
+    const m = s.measures.abs_return, tile = html("div", "card tile");
+    tile.append(html("div", "lab", s.title), html("div", "num", `${m.n_events} of ${m.min_events}`));
+    const meter = html("div", "meter"); const fill = document.createElement("i"); fill.style.width = `${Math.min(100, m.n_events / m.min_events * 100)}%`; meter.append(fill);
+    tile.append(meter, html("div", "lab", `filings in market hours, against the minimum needed · run ${s.run_date}`));
+    box.append(tile);
+  }
+}
+
+function draw() {
+  document.getElementById("chart-sub").textContent =
+    `Each point is a 5-minute bar: the ${MEASURES[measure].unit}, averaged over filings. 1× is that stock's median. The dashed line is what the same average gives on days without a filing.`;
+  const panels = document.getElementById("panels"); panels.replaceChildren();
+  const top = yMax();
+  for (const s of DATA) panels.append(drawPanel(s, top));
+  drawTable(); drawMarks();
+}
+
+document.getElementById("verdict-text").textContent =
+  "About 95% of 8-K filings are accepted before the market opens or after it closes, so neither sample reached the number of filings set in advance. " +
+  "Nothing below is a pass or a fail." + (DATA.some((s) => s.key === "extension") ? "" : " One more sample runs once after 2027-02-12.");
+for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => {
+  measure = b.dataset.measure;
+  for (const o of document.querySelectorAll(".seg button")) o.setAttribute("aria-pressed", String(o === b));
+  draw();
+});
+drawTiles(); draw();
+</script>
+</body>
+</html>
