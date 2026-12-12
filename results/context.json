@@ -1,0 +1,196 @@
+{
+ "note": "Added after the outcome. Descriptions, not readings fixed in advance.",
+ "ordinary": {
+  "from": "2026-11-12 08:41",
+  "to": "2026-12-11 19:59",
+  "windows": 1086,
+  "windows_not_overlapping": 55,
+  "minutes_apart": 15,
+  "prints_removed": {
+   "NVDA": 3,
+   "SPY": 12
+  },
+  "share_over_floor": 0.54512,
+  "quantiles": {
+   "four_hour": {
+    "50%": 0.011119,
+    "90%": 0.033688,
+    "95%": 0.04174
+   },
+   "sharpest": {
+    "50%": 0.012098,
+    "90%": 0.026215,
+    "95%": 0.027014
+   },
+   "half_hour": {
+    "50%": 0.003012,
+    "90%": 0.009417,
+    "95%": 0.014065
+   }
+  }
+ },
+ "sensitivity": 2.006487,
+ "nvda_weight_in_spy": 0.0499,
+ "events": [
+  {
+   "key": "confirmed",
+   "four_hour": -0.068287,
+   "four_hour_larger_share": 0.0,
+   "sharpest": -0.053299,
+   "sharpest_larger_share": 0.0,
+   "half_hour": -0.064482,
+   "half_hour_larger_share": 0.0,
+   "four_hour_without_nvda_in_spy": -0.071748,
+   "four_hour_with_sensitivity": -0.076621,
+   "sharpest_without_nvda_in_spy": -0.056021,
+   "sharpest_market_move": 0.002978,
+   "closed_hours_skipped": 56.0,
+   "half_done_at": "Mon 11-09 04:04",
+   "lead_in_bars": 0,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "ouster-report",
+   "four_hour": 0.009747,
+   "four_hour_larger_share": 0.554328,
+   "sharpest": -0.04073,
+   "sharpest_larger_share": 0.018416,
+   "half_hour": -0.018642,
+   "half_hour_larger_share": 0.029466,
+   "four_hour_without_nvda_in_spy": 0.010262,
+   "four_hour_with_sensitivity": 0.009282,
+   "sharpest_without_nvda_in_spy": -0.042824,
+   "sharpest_market_move": -0.000474,
+   "closed_hours_skipped": 8.0,
+   "half_done_at": null,
+   "lead_in_bars": 12,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "resignation",
+   "four_hour": 0.044441,
+   "four_hour_larger_share": 0.030387,
+   "sharpest": 0.046138,
+   "sharpest_larger_share": 0.0,
+   "half_hour": -0.035649,
+   "half_hour_larger_share": 0.005525,
+   "four_hour_without_nvda_in_spy": 0.046831,
+   "four_hour_with_sensitivity": 0.034536,
+   "sharpest_without_nvda_in_spy": 0.048621,
+   "sharpest_market_move": 0.001417,
+   "closed_hours_skipped": 0.0,
+   "half_done_at": "Thu 11-12 10:13",
+   "lead_in_bars": 21,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "reinstatement",
+   "four_hour": 0.057251,
+   "four_hour_larger_share": 0.000921,
+   "sharpest": 0.146711,
+   "sharpest_larger_share": 0.0,
+   "half_hour": 0.071213,
+   "half_hour_larger_share": 0.0,
+   "four_hour_without_nvda_in_spy": 0.06035,
+   "four_hour_with_sensitivity": 0.045157,
+   "sharpest_without_nvda_in_spy": 0.155045,
+   "sharpest_market_move": 0.015768,
+   "closed_hours_skipped": 0.0,
+   "half_done_at": "Mon 11-23 09:41",
+   "lead_in_bars": 60,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "senate",
+   "four_hour": 0.000783,
+   "four_hour_larger_share": 0.970534,
+   "sharpest": 0.014072,
+   "sharpest_larger_share": 0.438306,
+   "half_hour": -0.00457,
+   "half_hour_larger_share": 0.305709,
+   "four_hour_without_nvda_in_spy": 0.000824,
+   "four_hour_with_sensitivity": -0.002236,
+   "sharpest_without_nvda_in_spy": 0.014816,
+   "sharpest_market_move": 0.001643,
+   "closed_hours_skipped": 0.0,
+   "half_done_at": null,
+   "lead_in_bars": 60,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "delay-report",
+   "four_hour": -0.02632,
+   "four_hour_larger_share": 0.174954,
+   "sharpest": -0.025062,
+   "sharpest_larger_share": 0.120626,
+   "half_hour": -0.023921,
+   "half_hour_larger_share": 0.015654,
+   "four_hour_without_nvda_in_spy": -0.027683,
+   "four_hour_with_sensitivity": -0.015502,
+   "sharpest_without_nvda_in_spy": -0.026361,
+   "sharpest_market_move": -0.003111,
+   "closed_hours_skipped": 0.0,
+   "half_done_at": "Fri 12-04 08:58",
+   "lead_in_bars": 60,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "late-notice",
+   "four_hour": -0.022373,
+   "four_hour_larger_share": 0.226519,
+   "sharpest": -0.020425,
+   "sharpest_larger_share": 0.21547,
+   "half_hour": -0.007633,
+   "half_hour_larger_share": 0.140884,
+   "four_hour_without_nvda_in_spy": -0.023534,
+   "four_hour_with_sensitivity": -0.023879,
+   "sharpest_without_nvda_in_spy": -0.021486,
+   "sharpest_market_move": -0.001842,
+   "closed_hours_skipped": 56.0,
+   "half_done_at": "Mon 12-07 04:28",
+   "lead_in_bars": 60,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  },
+  {
+   "key": "quarterly",
+   "four_hour": 0.010147,
+   "four_hour_larger_share": 0.538674,
+   "sharpest": 0.033954,
+   "sharpest_larger_share": 0.033149,
+   "half_hour": 0.011173,
+   "half_hour_larger_share": 0.069061,
+   "four_hour_without_nvda_in_spy": 0.010683,
+   "four_hour_with_sensitivity": 0.017787,
+   "sharpest_without_nvda_in_spy": 0.03577,
+   "sharpest_market_move": 0.00554,
+   "closed_hours_skipped": 8.0,
+   "half_done_at": "Thu 12-10 04:19",
+   "lead_in_bars": 60,
+   "suspect_prints": {
+    "NVDA": 0,
+    "SPY": 0
+   }
+  }
+ ]
+}
