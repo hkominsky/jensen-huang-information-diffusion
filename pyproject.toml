@@ -17,7 +17,7 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
-include = ["case*"]
+include = ["event_reaction*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

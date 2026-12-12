@@ -14,7 +14,7 @@ $maxAgeDays = 10
 
 $ErrorActionPreference = 'Continue'
 $problems = @()
-$lines = & $python -m case.capture 2>&1 | ForEach-Object { "$_" }
+$lines = & $python -m event_reaction.capture 2>&1 | ForEach-Object { "$_" }
 $code = $LASTEXITCODE
 $lines | Out-File -FilePath $last -Encoding utf8
 if ($code -ne 0) { $problems += "The download stopped with an error (exit $code)." }

@@ -40,9 +40,9 @@ price was read, with the outcome and later changes as dated amendments.
 | File | Job |
 |---|---|
 | `idea-huang-case-study.md` | The rule, the event times and the outcome |
-| `case/events.json` | The events and their timestamps |
-| `case/huang.py` | The measurement; writes `results/case-huang.json` and `report/index.html` |
-| `case/capture.py` | Stores minute bars from Yahoo Finance before they age out |
+| `event_reaction/events.json` | The events and their timestamps |
+| `event_reaction/measure.py` | The measurement; writes `results/case-huang.json` and `report/index.html` |
+| `event_reaction/capture.py` | Stores minute bars from Yahoo Finance before they age out |
 | `report/template.html` | The chart page |
 | `scripts/refresh-bars.ps1` | The scheduled download |
 
@@ -58,8 +58,8 @@ python -m venv .venv
 
 | Command | What it does |
 |---|---|
-| `python -m case.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD |
-| `python -m case.huang` | Measure every event and rebuild the chart page |
+| `python -m event_reaction.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD |
+| `python -m event_reaction.measure` | Measure every event and rebuild the chart page |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
@@ -67,7 +67,7 @@ every Wednesday and Saturday so later events can be added; if a run fails, a fil
 download needs attention" appears on the Desktop.
 
 To add an event: write its timestamp and source into the record first, then add it to
-`case/events.json` and run `python -m case.huang`.
+`event_reaction/events.json` and run `python -m event_reaction.measure`.
 
 ## Limits
 

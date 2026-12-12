@@ -4,7 +4,7 @@ from itertools import pairwise
 
 import pandas as pd
 
-from case import capture
+from event_reaction import capture
 
 
 def raw(times, tz="America/New_York"):

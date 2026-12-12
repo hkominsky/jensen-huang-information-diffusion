@@ -4,7 +4,7 @@ Yahoo Finance serves 1-minute bars for the latest 30 days (8 days a request) and
 the latest 60 trading days, both with pre-market and after-hours trading (checked 2026-12-12).
 Everything goes into ``data/case-nvda.sqlite``. A stored bar is never changed.
 
-    python -m case.capture
+    python -m event_reaction.capture
 """
 
 from __future__ import annotations

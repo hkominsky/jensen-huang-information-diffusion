@@ -1,9 +1,9 @@
-"""The Huang case study: how fast NVDA's price moved at each dated moment in ``case/events.json``.
+"""How fast NVDA's price moved at each dated moment in ``event_reaction/events.json``.
 
 The rule is in ``idea-huang-case-study.md``. This reads ``data/case-nvda.sqlite`` (1-minute and
 5-minute bars with extended hours) and writes ``results/case-huang.json`` and ``report/index.html``.
 
-    python -m case.huang
+    python -m event_reaction.measure
 """
 
 from __future__ import annotations
