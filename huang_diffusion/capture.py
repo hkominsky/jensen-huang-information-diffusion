@@ -27,7 +27,16 @@ from huang_diffusion.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, NY, TABLES
 
 log = logging.getLogger(__name__)
 
-TICKERS = ["NVDA", "SPY", "QQQ", "SMH", "AMD"]
+# The case study's own five, then the companies and sector funds of the spillover study
+# (``idea-huang-spillover.md``), in the groups it uses.
+TICKERS = [
+    *("NVDA", "SPY", "QQQ", "SMH", "AMD"),
+    *("AVGO", "INTC", "QCOM", "MRVL", "MU"),  # chip designers, with AMD
+    *("TSM", "ASML", "AMAT", "LRCX", "KLAC"),  # chip makers and equipment
+    *("SMCI", "DELL", "ANET", "VRT"),  # AI hardware partners
+    *("MSFT", "META", "GOOGL", "AMZN", "ORCL"),  # big customers
+    *("XLF", "XLV", "XLE", "XLI", "XLP", "XLU", "XLY", "XLB", "XLRE", "XLC"),  # other sectors
+]
 CLOSED_AFTER = time(20, 15)  # today's bars are kept only once after-hours trading has ended
 ONE_MIN_KEPT_DAYS = 30
 MAX_AGE_DAYS = 10  # a newest 1-minute bar older than this is a problem
