@@ -41,25 +41,34 @@ price was read, with the outcome and later changes as dated amendments.
 |---|---|
 | `idea-huang-case-study.md` | The rule, the event times and the outcome |
 | `event_reaction/events.json` | The events and their timestamps |
-| `event_reaction/measure.py` | The measurement; writes `results/case-huang.json` and `report/index.html` |
+| `event_reaction/measure.py` | The measurement; writes `results/case-huang.json` |
+| `event_reaction/report.py` | Builds `report/index.html` from the results and `report/template.html` |
 | `event_reaction/capture.py` | Stores minute bars from Yahoo Finance before they age out |
-| `report/template.html` | The chart page |
+| `event_reaction/settings.py` | Paths and trading hours shared by the above |
 | `scripts/refresh-bars.ps1` | The scheduled download |
+| `requirements-lock.txt` | The exact package versions the results were produced with |
 
-Prices live in `data/case-nvda.sqlite`, which is not in git.
+Prices live in `data/case-nvda.sqlite`, which is not in git: Yahoo's data is not ours to
+republish. Each event in `results/case-huang.json` carries an `input` entry instead, a SHA-256 of
+the minute-by-minute prices it was measured on and the number of stored bars in its window, so a
+rerun can be checked against the published one.
+
+`report/index.html` is a build output kept in git so the charts open without running anything. A
+test fails if it no longer matches the results file.
 
 ## Running it
 
 ```
 python -m venv .venv
-.venv\Scripts\python -m pip install -e .[dev]
-.venv\Scripts\python -m pytest
+.venv\Scripts\python -m pip install -r requirements-lock.txt
+.venv\Scripts\python -m pip install --no-deps -e .
 ```
 
 | Command | What it does |
 |---|---|
-| `python -m event_reaction.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD |
-| `python -m event_reaction.measure` | Measure every event and rebuild the chart page |
+| `python -m event_reaction.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
+| `python -m event_reaction.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
+| `python -m event_reaction.report` | Rebuild the chart page from the results file alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
@@ -69,11 +78,24 @@ download needs attention" appears on the Desktop.
 To add an event: write its timestamp and source into the record first, then add it to
 `event_reaction/events.json` and run `python -m event_reaction.measure`.
 
+## Checks
+
+```
+ruff check .
+ruff format --check .
+mypy
+pytest
+```
+
+GitHub Actions runs the same four on every push (`.github/workflows/checks.yml`).
+
 ## Limits
 
 - One minute is the finest free data. The first two events are older than the 1-minute bars and
   are read to the nearest five minutes.
 - Only the SEC filing times are exact to the second. Press and social-media times are to the
   minute at best, and two are approximate.
-- Yahoo Finance data is unofficial and gives no volume outside 09:30 to 16:00.
+- Yahoo Finance data is unofficial and gives no volume outside 09:30 to 16:00, so volume is not
+  measured.
+- The prices are not published, so nobody without the stored file can rerun the measurement.
 - Research only. Nothing here is a trading signal.
