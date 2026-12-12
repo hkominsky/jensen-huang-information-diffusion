@@ -2,12 +2,28 @@
 
 How quickly does a stock's price absorb new public information?
 
-The clock is the second SEC EDGAR accepts an 8-K filing. For S&P 500 companies, the study measures
+The clock is the second SEC EDGAR accepts an 8-K filing. For S&P 1500 companies, the study measures
 how unusual trading is in the two hours after that second, compared with the same stock at the same
 time of day on days with no filing, and how long the unusual trading lasts.
 
-**Status: no result yet.** Prices are stored and the measurement is built and tested on synthetic
-data. Filings have not been downloaded, so nothing has been measured.
+**Status: too few events, no verdict yet.** The explored period and the hold-back each ran once on
+2026-12-12. Neither has enough filings in market hours to count as a pass or a fail: 103 events
+where 150 were needed, and 26 where 50 were needed. About 95% of 8-Ks are accepted before the open
+or after the close. The verdict waits for the extension sample, which runs once after 2027-02-12.
+
+What the two short samples showed, for what it is worth:
+
+| Pass mark (absolute return) | Explored | Hold-back |
+|---|---|---|
+| Trading is unusually active after the filing | met (1.52 times normal, t 2.80) | not met (1.65, t 1.57) |
+| More active after the filing than before | not met (t 0.83) | not met (t 1.73) |
+| Half of the reaction within 30 minutes | not met (55 minutes) | not met (65 minutes) |
+| Seen in both large and small stocks | met | met |
+
+Trading was already unusual an hour before the filing and still unusual two hours after, with a
+short bump at the filing itself. Earnings filings were more active before the filing than after.
+That fits an 8-K following a press release that is already public, but these samples are too small
+to conclude it. The figures are in `results/` and the full outcome is in the record.
 
 ## The rule
 
@@ -23,17 +39,20 @@ The sample is split in three so the result cannot be tuned:
 | Hold-back | 2026-11-19 to 2026-12-11 | Once |
 | Extension | 2026-12-14 to 2027-02-12 | Once, after 2027-02-12 |
 
+The explored and hold-back runs are used. Only the extension is left.
+
 ## Layout
 
 | File | Job |
 |---|---|
-| `idm/universe.py` | The S&P 500 list, fixed on first download |
+| `idm/universe.py` | The S&P 500 list, fixed on first download, widened once to the S&P 1500 |
 | `idm/bars.py` | 5-minute bars from Yahoo Finance, stored once and never overwritten |
 | `idm/edgar.py` | 8-K filings: items, acceptance time, exhibits |
 | `idm/measure.py` | The measurement and the pass marks |
 | `idm/study.py` | The fixed dates, the event count and the run-once lock |
 
-Data lives in `data/idm.sqlite`, which is not in git.
+Data lives in `data/idm.sqlite`, which is not in git. Each run's output and its run-once lock are
+in `results/`, which is.
 
 ## Running it
 
@@ -46,14 +65,19 @@ python -m venv .venv
 | Command | What it does |
 |---|---|
 | `python -m idm universe` | Download the S&P 500 list (once) |
+| `python -m idm widen` | Add the S&P 400 and 600 (once, already done) |
 | `python -m idm bars --resume` | Store every 5-minute bar Yahoo still serves |
 | `python -m idm filings` | Download 8-K filings from EDGAR |
 | `python -m idm count` | Count events per sample without reading prices |
-| `python -m idm run explore` | Measure the explored period (once) |
+| `python -m idm run explore` | Measure the explored period (once, used) |
+| `python -m idm run holdback` | Measure the hold-back (once, used) |
+| `python -m idm run extension` | Measure the extension (once, after 2027-02-12) |
 | `python -m idm status` | Show what is stored |
 
 Yahoo serves 5-minute bars for the latest 60 trading days only. Run `bars --resume` every week or
-two until 2027-02-12, or the extension sample is lost.
+two until 2027-02-12, or the extension sample is lost. After that date, run `filings` again and
+then `run extension`. The extension refuses to run if anything under `idm/` has changed since the
+explored run, so leave the code as it is until then.
 
 The SEC asks automated clients to identify themselves. Before `filings` will run, put one line with
 a name and contact address in `data/sec_user_agent.txt`.
