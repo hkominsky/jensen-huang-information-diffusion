@@ -174,3 +174,33 @@ Four, fixed now:
 - Known limits, not fixed: the universe is today's index applied to earlier days; volume has
   extreme one-bar spikes (200 bars above 100 times normal) that weigh on the mean-based volume
   variant; no second price source was available to cross-check Yahoo.
+
+2026-12-12, code review (sceptic agent), before any return or volume statistic around a filing was
+computed. The review ran the measurement on synthetic bars only.
+
+- **Bar 0 is now the bar that contains t0.** The rule above counted that bar as "before". A filing
+  lands on average 2.5 minutes before its bar ends, so a reaction that takes a couple of minutes,
+  which is what the hypothesis expects, was being filed under "before": the review planted a
+  reaction entirely in that bar and the old rule returned "no measurable reaction", or "the news
+  was public before the filing" when part of it spilled into the next bar. From here on "after" is
+  the bar containing t0 and the five after it, "before" is the six bars that closed before it, and
+  the half-life is counted from the start of the bar containing t0. The cost: news that came out
+  less than 5 minutes before the filing can no longer be told apart from the filing itself. With
+  5-minute bars that cannot be resolved either way. Pass marks and thresholds are unchanged.
+  Decided by Claude under Hugh's "whatever" on the defaults; Hugh has not reviewed it.
+- Pass mark 4 splits the universe on mean daily dollar volume over each stock's non-event days, not
+  all 60 days, so trading around hold-back filings cannot move a stock between halves in the
+  explored run. An extension block uses its own days.
+- A filing dated just outside a block blocks only the block day that is the weekday next to it.
+- Variant 3 counts exhibits numbered EX-99, EX-99.1 and EX-99.01 as the press release exhibit (the
+  same exhibit written three ways) and no longer counts EX-99.10 and up.
+- The explored period runs once, like the other samples. Each run writes a lock before it reads a
+  price, the hold-back refuses to run if the window's bars or filings changed after the explored
+  run, and the extension refuses to run until bars reach 2027-02-12 and filings have been
+  downloaded again after that date.
+- Limits noted by the review and left as they are: an event in the first half hour has a short or
+  missing "before" window and drops out of pass mark 2 if it has none; with about 15 days the
+  day-clustered t statistic is too generous when a few days hold most events (a true 5% test ran
+  near 6%); for a reaction only just above the pass mark 1 threshold, pass mark 3 can read "slow"
+  about half the time in a sample the size of the hold-back, because noise alone gives a half-life
+  near 65 minutes. A hold-back "slow" with a weak mark 1 should be read with that in mind.
