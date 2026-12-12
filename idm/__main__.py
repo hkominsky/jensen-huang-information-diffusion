@@ -7,7 +7,7 @@ import logging
 
 import pandas as pd
 
-from idm import bars, config, store, universe
+from idm import bars, config, edgar, store, study, universe
 
 
 def cmd_universe(_args) -> None:
@@ -43,6 +43,31 @@ def cmd_status(_args) -> None:
                 print("short sessions: " + ", ".join(f"{d} ({n} bars)" for d, n in short["bars"].items()))
 
 
+def cmd_filings(_args) -> None:
+    client = edgar.Client()
+    with store.connect() as con:
+        missing = edgar.fill_ciks(con, client)
+        con.commit()
+        counts = edgar.ingest_filings(con, client, study.FILINGS_START)
+        headers = edgar.ingest_headers(con, client)
+    print(f"{sum(counts.values())} new filings for {len(counts)} tickers, {headers} headers fetched; "
+          f"no SEC number for: {', '.join(missing) or 'none'}")
+
+
+def cmd_count(args) -> None:
+    with store.connect() as con:
+        print(study.count_events(con, args.sample).to_string())
+
+
+def cmd_run(args) -> None:
+    with store.connect() as con:
+        result = study.run(con, args.sample, pd.Timestamp.now(tz=config.NY).date())
+    for name, m in result["measures"].items():
+        print(f"{name}: {m['verdict']} ({m['n_events']} events on {m['n_days']} days)")
+        for mark, detail in m.get("marks", {}).items():
+            print(f"  {mark}: {'pass' if detail['passed'] else 'fail'}")
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     parser = argparse.ArgumentParser(prog="idm")
@@ -53,6 +78,13 @@ def main() -> None:
     p.add_argument("--tickers", nargs="*", help="only these tickers")
     p.set_defaults(fn=cmd_bars)
     sub.add_parser("status", help="what is stored").set_defaults(fn=cmd_status)
+    sub.add_parser("filings", help="download 8-K filings and their headers from EDGAR").set_defaults(fn=cmd_filings)
+    p = sub.add_parser("count", help="count events per sample without reading prices")
+    p.add_argument("sample", nargs="?", default="explore", choices=["explore", "extension"])
+    p.set_defaults(fn=cmd_count)
+    p = sub.add_parser("run", help="measure one sample; the hold-back and the extension run once")
+    p.add_argument("sample", choices=["explore", "holdback", "extension"])
+    p.set_defaults(fn=cmd_run)
     args = parser.parse_args()
     args.fn(args)
 
