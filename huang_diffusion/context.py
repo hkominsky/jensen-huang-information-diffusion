@@ -24,8 +24,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from huang_diffusion import measure, report
-from huang_diffusion.settings import CONTEXT_PATH, DB_PATH, EVENTS_PATH, NY
+from huang_diffusion import measure, report, spillover
+from huang_diffusion.settings import CONTEXT_PATH, DB_PATH, EVENTS_PATH, MINUTE_PATH, NY, POLYGON_TABLE
 
 LAST_DAY = date(2026, 12, 11)  # ordinary windows stop here, so a later download does not change them
 STEP = 15  # minutes between the starts of ordinary windows
@@ -71,6 +71,31 @@ def window_moves(adjusted: np.ndarray, zero: int) -> tuple[float, float, float]:
     )
 
 
+def biggest_minute(path: np.ndarray) -> tuple[int, float] | None:
+    """The window position and signed size of the largest one-minute move in a window's path."""
+    steps = np.diff(path)
+    if not np.isfinite(steps).any():
+        return None
+    k = int(np.nanargmax(np.abs(steps)))
+    return k + 1, float(steps[k])
+
+
+def ordinary_minutes(adjusted: np.ndarray, taken: np.ndarray, first: int, step: int = STEP) -> np.ndarray:
+    """The size of the largest one-minute move in each ordinary window, the same windows as
+    ``ordinary_windows``."""
+    sizes = []
+    for zero in range(first + measure.BEFORE, len(adjusted) - measure.AFTER + 1, step):
+        if (
+            taken[zero - measure.BEFORE : zero + measure.AFTER].any()
+            or not np.isfinite(window_moves(adjusted, zero)).all()
+        ):
+            continue
+        found = biggest_minute(adjusted[zero - measure.BEFORE : zero + measure.AFTER])
+        if found:
+            sizes.append(abs(found[1]))
+    return np.array(sizes, dtype=float)
+
+
 def ordinary_windows(adjusted: np.ndarray, taken: np.ndarray, first: int, step: int = STEP) -> np.ndarray:
     """One row of ``window_moves`` for every window from ``first`` on, ``step`` minutes apart,
     that holds no minute marked in ``taken`` and has a price throughout."""
@@ -110,9 +135,11 @@ def rounded(value: float) -> float | None:
     return None if not np.isfinite(value) else round(float(value), 6)
 
 
-def build(events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAST_DAY) -> dict[str, Any]:
-    """Everything written to ``results/context.json``."""
-    bars = measure.stored(db)
+def build(
+    events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAST_DAY, minute_table: str | None = None
+) -> dict[str, Any]:
+    """Everything written to ``results/context.json``, or the same from one table of 1-minute bars."""
+    bars = measure.stored(db, minute_table)
     days = [d for d in bars.days if d <= last_day]
     grid = measure.trading_minutes(days, bars.early)
     local = grid.tz_convert(NY)
@@ -136,6 +163,7 @@ def build(events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAS
     apart = ordinary_windows(adjusted, taken, first, step=measure.BEFORE + measure.AFTER)
     beta = usual_sensitivity(clean[measure.STOCK], clean[measure.MARKET], local, taken)
     names = ("four_hour", "sharpest", "half_hour")
+    minutes = ordinary_minutes(adjusted, taken, first) if minute_table else None
 
     out_events = []
     for event, zero in zip(events, zeros, strict=True):
@@ -166,6 +194,12 @@ def build(events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAS
         entry["suspect_prints"] = {
             t: int(np.sum((reverting_prints(raw[t], grid) >= lo) & (reverting_prints(raw[t], grid) < hi))) for t in raw
         }
+        biggest = biggest_minute(path) if minutes is not None else None
+        if biggest and minutes is not None:
+            entry["minute"] = rounded(biggest[1])
+            entry["minute_position"] = biggest[0]
+            entry["minute_starts"] = biggest[0] - measure.BEFORE
+            entry["minute_larger_share"] = rounded(larger_share(minutes, biggest[1]))
         out_events.append(entry)
 
     return {
@@ -189,10 +223,23 @@ def build(events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAS
     }
 
 
+def minute(events: list[dict[str, str]], db: Path = DB_PATH) -> dict[str, Any]:
+    """The case study's measurements and this context again, read from Polygon.io's 1-minute bars
+    for all eight events. An addition: the published readings stay in ``results/case-huang.json``."""
+    return {
+        "note": "Added after the outcome, from 1-minute bars that reach all eight events. Not the published readings.",
+        "source": spillover.ONE.source,
+        "events": [r.to_json() for r in measure.run(events, db, POLYGON_TABLE)],
+        "context": build(events, db, minute_table=POLYGON_TABLE),
+    }
+
+
 def main() -> None:
     events = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
     context = build(events)
     CONTEXT_PATH.write_text(json.dumps(context, indent=1), encoding="utf-8", newline="\n")
+    if spillover.has_bars(spillover.ONE):
+        MINUTE_PATH.write_text(json.dumps(minute(events), indent=1), encoding="utf-8", newline="\n")
     report.build()
     ordinary = context["ordinary"]
     print(f"{ordinary['windows']} ordinary windows ({ordinary['windows_not_overlapping']} not overlapping)")

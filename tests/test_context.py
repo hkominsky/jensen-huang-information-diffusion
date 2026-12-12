@@ -112,3 +112,20 @@ def test_build_stops_at_the_last_day_given(tmp_path):
     short = context.build([EVENT], tmp_path / "bars.sqlite", last_day=date(2026, 12, 3))
     assert short["ordinary"]["windows"] < whole["ordinary"]["windows"]
     assert short["ordinary"]["to"] == "2026-12-03 19:59"
+
+
+def test_biggest_minute_is_the_largest_one_minute_move_with_its_sign_and_place():
+    path = np.zeros(300)
+    path[70:] = 0.02
+    path[120:] = -0.04
+    assert context.biggest_minute(path) == (120, pytest.approx(-0.06))
+    assert context.biggest_minute(np.full(300, np.nan)) is None
+
+
+def test_ordinary_minutes_cover_the_same_windows_as_ordinary_windows():
+    adjusted = np.cumsum(np.random.default_rng(1).normal(0, 0.001, 2000))
+    taken = np.zeros(2000, dtype=bool)
+    taken[900:960] = True
+    sizes = context.ordinary_minutes(adjusted, taken, 0)
+    assert len(sizes) == len(context.ordinary_windows(adjusted, taken, 0))
+    assert (sizes > 0).all()

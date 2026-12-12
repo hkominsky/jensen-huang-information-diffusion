@@ -232,8 +232,8 @@ def fingerprint(paths: dict[str, np.ndarray], closes: dict[str, pd.Series], grid
 
 
 def load(con: sqlite3.Connection, kind: str, ticker: str) -> pd.DataFrame:
-    """One ticker's stored closes for a bar size, indexed by UTC bar start."""
-    query = f"SELECT ts, close FROM {TABLES[kind]} WHERE ticker = ? ORDER BY ts"
+    """One ticker's stored closes for a bar size (or from a named table), indexed by UTC bar start."""
+    query = f"SELECT ts, close FROM {TABLES.get(kind, kind)} WHERE ticker = ? ORDER BY ts"
     df = pd.read_sql_query(query, con, params=(ticker,))
     df.index = pd.to_datetime(df.pop("ts"), unit="s", utc=True)
     return df
@@ -292,10 +292,19 @@ class Stored:
     one_min_from: pd.Timestamp  # start of the stored 1-minute bars
 
 
-def stored(db: Path = DB_PATH) -> Stored:
-    """Read the bars in ``db``, which is opened read-only."""
+def stored(db: Path = DB_PATH, minute_table: str | None = None) -> Stored:
+    """Read the bars in ``db``, which is opened read-only: Yahoo's 1-minute and 5-minute bars, or
+    the 1-minute bars of ``minute_table`` alone."""
     tickers = (STOCK, MARKET, SECTOR, PEER)
     with closing(sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)) as con:
+        if minute_table:
+            bars = {t: load(con, minute_table, t) for t in tickers}
+            return Stored(
+                closes={t: bars[t]["close"] for t in tickers},
+                days=sorted(set(pd.DatetimeIndex(bars[MARKET].index).tz_convert(NY).date)),
+                early=early_close_days(bars[MARKET]),
+                one_min_from=bars[STOCK].index.min(),
+            )
         one = {t: load(con, "1m", t) for t in tickers}
         five = {t: load(con, "5m", t) for t in tickers}
     return Stored(
@@ -306,9 +315,9 @@ def stored(db: Path = DB_PATH) -> Stored:
     )
 
 
-def run(events: list[dict[str, str]], db: Path = DB_PATH) -> list[EventResult]:
+def run(events: list[dict[str, str]], db: Path = DB_PATH, minute_table: str | None = None) -> list[EventResult]:
     """Measure every event against the bars stored in ``db``."""
-    bars = stored(db)
+    bars = stored(db, minute_table)
     return [measure_event(e, bars.closes, bars.days, bars.early, bars.one_min_from) for e in events]
 
 
