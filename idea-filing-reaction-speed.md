@@ -259,3 +259,12 @@ as they came out and are not a result.
 - Nothing is changed in response: the rule, the pass marks, the minimums and the extension end
   date stay as written. The hold-back is used and is not rerun. Bars keep being stored for the
   extension, which runs once after 2027-02-12.
+
+2026-12-12, a consequence of the outcome above, noted the same day. No rule is changed.
+
+- The final verdict needs the explored period and the extension both to pass, and the explored
+  period is "too few events". So the final verdict of this study will be "too few events" whatever
+  the extension shows. The line in the first event count that called the extension "the first
+  sample that can give a verdict" is true of the extension as a sample, not of the study.
+- At the explored period's rate (103 events in 44 full days) the extension's 41 full days give
+  about 96 events against 100 needed. It is still run once, as written.

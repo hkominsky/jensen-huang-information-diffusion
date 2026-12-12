@@ -9,7 +9,10 @@ time of day on days with no filing, and how long the unusual trading lasts.
 **Status: too few events, no verdict yet.** The explored period and the hold-back each ran once on
 2026-12-12. Neither has enough filings in market hours to count as a pass or a fail: 103 events
 where 150 were needed, and 26 where 50 were needed. About 95% of 8-Ks are accepted before the open
-or after the close. The verdict waits for the extension sample, which runs once after 2027-02-12.
+or after the close. Because the explored period is short, this study can no longer end in a pass:
+its final verdict will be "too few events" whatever the extension sample shows. The extension still
+runs once after 2027-02-12, as a sample of its own. `research-plan.md` section 9 has what comes
+next: a second study with out-of-hours filings, a better clock and a steadier speed measure.
 
 What the two short samples showed, for what it is worth:
 
