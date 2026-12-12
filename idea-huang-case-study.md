@@ -126,3 +126,42 @@ Three, fixed now:
   reading.
 - 1-minute bars start 11 minutes before the resignation filing. Earlier minutes use 5-minute bars,
   so the first two events are read to the nearest 5 minutes.
+
+2026-12-12, outcome. One run, after the event times above were committed. Figures are in
+`results/case-huang.json` and charted in `report/huang.html`.
+
+Readings as fixed in advance (NVDA against SPY, four hours from the timestamp):
+
+| Event | Four-hour move | Half done | 90% done | Hour before, share of move | Reading |
+|---|---|---|---|---|---|
+| Affair confirmed (weekend) | -6.8% | 5 min | 135 min | 0% | not fast |
+| Report of the ouster | +1.0% | | | | no clear move |
+| Resignation announced | +4.4% | 82 min | 225 min | -44% | not fast |
+| Reinstated | +5.7% | 45 min | 52 min | 210% | not fast, moved early |
+| Senate hearing | +0.1% | | | | no clear move |
+| Report of the late filing | -2.6% | 1 min | 182 min | 19% | not fast, moved early |
+| Late-filing notice | -2.2% | 224 min | 240 min | -2% | not fast |
+| Quarterly report filed | +1.0% | 221 min | 235 min | 136% | not fast, moved early |
+
+No event reads "fast" on the rule as written. That is not because the price was slow. Looking at
+the paths after the run shows two things the rule did not allow for:
+
+- **The price moved before the timestamps.** Reinstatement: NVDA went from 136.0 to 149.7 in the
+  single minute 08:55, and to 160.0 by 08:59, while the 8-K was accepted at 08:57:54. Resignation:
+  the fall began at 08:49, about four minutes before the 8-K at 08:52:41. Ouster: the price fell
+  from 174.6 to 158.8 between 16:50 and 17:30 in two steps, before the 17:40 used here. The
+  announcements were public a few minutes before the filings, and the newspaper report earlier
+  than the time another outlet cited. The timestamps are left as fixed.
+- **A share of the four-hour move means little when the move reverses.** After the resignation the
+  price fell about 5% by the open and then recovered all of it within 45 minutes, ending four
+  hours higher than it started. "Half done at 82 minutes" describes the rebound, not the news.
+
+Added after seeing the results, as a description and not a reading: the sharpest five minutes in
+each window, shaded on the charts. Reinstatement +14.7% from 08:55 (against SPY, log), with +8.7%
+in one minute. Report of the late filing -2.5% from 08:56, the post being timed 08:58. Weekend
+news -5.3% in the first five minutes of Monday's pre-market, the whole gap at once.
+
+What it shows, for these events only: when the news was a surprise, most of the move took one to
+five minutes, in pre-market or after-hours trading as readily as in the regular session. The
+official timestamps (EDGAR acceptance) ran a few minutes behind the price, the same weakness the
+filing study found. Volume is not reported: Yahoo gives none outside 09:30 to 16:00.
