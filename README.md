@@ -79,6 +79,10 @@ two until 2027-02-12, or the extension sample is lost. After that date, run `fil
 then `run extension`. The extension refuses to run if anything under `idm/` has changed since the
 explored run, so leave the code as it is until then.
 
+On this machine the download is automated: the Windows scheduled task "IDM refresh bars" runs
+`scripts/refresh-bars.ps1` every Wednesday and Saturday at 18:00 until 2027-02-20, and catches up
+at the next sign-in if the PC was off. Each run adds a line to `data/bars-refresh.log`.
+
 The SEC asks automated clients to identify themselves. Before `filings` will run, put one line with
 a name and contact address in `data/sec_user_agent.txt`.
 
