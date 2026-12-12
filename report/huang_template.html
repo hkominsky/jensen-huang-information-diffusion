@@ -91,6 +91,11 @@ footer { margin-top: 36px; color: var(--text-secondary); font-size: 13px; }
 <main>
   <h1>How fast did Nvidia's share price move on each piece of the Huang news?</h1>
   <p class="sub">A case study of single events in November and December 2026, minute by minute, including pre-market and after-hours trading. It describes these events only and is not a general result.</p>
+  <div class="card verdict">
+    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--series-1)"/><path d="M10 9v5M10 6.2v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div><strong>The price moved within a minute or two, and usually before the timestamp</strong>
+    <span>On the reinstatement NVDA rose about 10% in a single pre-market minute, three minutes before the filing reached the SEC. The resignation and the report of the ouster were also in the price minutes before the times fixed in advance, so the readings set in advance mostly say "not fast" or "moved early". The shaded band and the first tile show where the sharpest five minutes actually fell; that part was added after seeing the results.</span></div>
+  </div>
   <div class="controls" style="margin-top:20px">
     <div class="seg" role="group" aria-label="Compared with">
       <button type="button" data-adj="market" aria-pressed="true">Against the market (SPY)</button>
@@ -99,6 +104,7 @@ footer { margin-top: 36px; color: var(--text-secondary); font-size: 13px; }
     <div class="legend">
       <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round"/></svg>NVDA, with the comparison taken out</span>
       <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>Half and 90% of the four-hour move</span>
+      <span><svg width="22" height="10" aria-hidden="true"><rect x="1" y="1" width="20" height="8" fill="var(--series-1)" opacity="0.2"/></svg>Sharpest 5 minutes</span>
     </div>
   </div>
   <div id="events"></div>
@@ -143,6 +149,7 @@ function chart(e) {
   e.clock.forEach((c, i) => { const t = c.slice(6); if (i > 0 && (t === "09:30" || t === "16:00")) {
     svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--grid)", "stroke-width": 1}));
     svg.append(el("text", {x: x(i) + 4, y: H - B - 6}, t === "09:30" ? "Market opens" : "Market closes")); } });
+  if (adj === "market" && e.sharpest && e.sharpest.position !== undefined) svg.append(el("rect", {x: x(e.sharpest.position - 1), y: T, width: x(5) - x(0), height: H - T - B, fill: "var(--series-1)", opacity: 0.12}));
   svg.append(el("line", {x1: x(BEFORE), x2: x(BEFORE), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1}));
   svg.append(el("text", {x: x(BEFORE) + 5, y: T + 9}, e.market_shut_at_t0 ? "First trading after the news" : "News public"));
   if (v.minutes_to) for (const [k, label] of [["50%", "half"], ["90%", "90%"]]) {
@@ -168,7 +175,6 @@ function chart(e) {
     tip.replaceChildren(html("b", "", e.clock[i].slice(6)));
     const k = i - BEFORE;
     const rows = [["From the news", k < 0 ? `${-k} min before` : `${k + 1} min after`], ["Move so far", pct(path[i] / 100, 2)]];
-    if (e.volume_ratio && e.volume_ratio[i] !== null) rows.push(["Volume", `${e.volume_ratio[i]}× normal`]);
     for (const [a, b] of rows) { const r = html("div", "row"); r.append(html("span", "", a), html("span", "", b)); tip.append(r); }
     tip.style.display = "block";
     const left = x(i) / W * box.width;
@@ -202,11 +208,12 @@ function draw() {
     const stats = html("div", "stats");
     const tiles = [[pct(v.total_move), "move over four hours, comparison taken out"]];
     if (v.minutes_to) tiles.push([mins(v.minutes_to["50%"]), "until half of it was done"], [mins(v.minutes_to["90%"]), "until 90% was done"],
-      [v.before_share === null || v.before_share === undefined ? "n/a" : `${Math.round(v.before_share * 100)}%`, "as much again, moved in the hour before"]);
+      [v.before_share === null || v.before_share === undefined ? "n/a" : `${Math.round(v.before_share * 100)}%`, "hour before, as a share of the four-hour move"]);
+    if (adj === "market" && e.sharpest && e.sharpest.move !== undefined) { const b = e.sharpest, at = e.clock[b.position].slice(6);
+      tiles.unshift([pct(b.move), `sharpest 5 minutes, from ${at}: ${b.starts < 0 ? `${-b.starts} min before the timestamp` : b.starts === 0 ? "the minute of the timestamp" : `${b.starts} min after the timestamp`}${e.resolution === "1 minute" || (e.resolution !== "5 minutes" && b.starts > -11) ? `; ${pct(b.biggest_minute)} in its biggest single minute` : ""}`]); }
     for (const [num, lab] of tiles) { const t = html("div", "card"); t.append(html("div", "num", num), html("div", "lab", lab)); stats.append(t); }
     sec.append(stats);
     const card = html("div", "card"); card.append(chart(e));
-    if (e.volume_ratio) { card.append(html("p", "cap", "Shares traded per minute, as a multiple of the same minute on ordinary days")); card.append(volumeChart(e)); }
     sec.append(card); box.append(sec);
   }
   const t = document.getElementById("summary"); t.replaceChildren();

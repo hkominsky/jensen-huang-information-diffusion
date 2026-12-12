@@ -77,3 +77,12 @@ def test_minute_closes_prefers_one_minute_bars_and_places_five_minute_closes():
     assert s[t + pd.Timedelta(minutes=4)] == 10.7       # the 1-minute bar wins over the 5-minute close
     grid = pd.date_range(t - pd.Timedelta(minutes=1), periods=6, freq="1min")
     assert list(huang.on_grid(s, grid)) == [10.0, 10.0, 10.5, 10.5, 10.5, 10.7]
+
+
+def test_sharpest_finds_a_jump_before_the_timestamp():
+    stock, market = paths(0, 0.02)
+    stock[huang.BEFORE - 3:] *= 1.10  # a 10% jump three minutes before minute 0
+    adjusted = np.log(stock / stock[huang.BEFORE - 1]) - np.log(market / market[huang.BEFORE - 1])
+    found = huang.sharpest(adjusted, huang.BEFORE)
+    assert found["starts"] <= -3 < found["starts"] + 5
+    assert abs(found["move"] - (np.log(1.10) + 0.02)) < 1e-9

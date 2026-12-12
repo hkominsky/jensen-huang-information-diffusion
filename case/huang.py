@@ -100,6 +100,20 @@ def measure(stock: np.ndarray, market: np.ndarray, zero: int) -> dict:
     return out
 
 
+def sharpest(adjusted: np.ndarray, zero: int, span: int = 5) -> dict:
+    """The ``span`` minutes with the largest adjusted move anywhere in the window. Added after the
+    first run (see the record's amendments): a description, not one of the readings fixed in advance.
+
+    ``starts`` is minutes from the start of minute 0 to the start of the span (negative: before)."""
+    change = adjusted[span:] - adjusted[:-span]
+    if np.all(np.isnan(change)):
+        return {}
+    k = int(np.nanargmax(np.abs(change)))          # the span covers minutes k+1 .. k+span
+    steps = np.diff(adjusted[k: k + span + 1])
+    return {"starts": k + 1 - zero, "position": k + 1, "move": float(change[k]),
+            "biggest_minute": float(steps[int(np.nanargmax(np.abs(steps)))])}
+
+
 def volume_ratio(bars_1m: pd.DataFrame, grid: pd.DatetimeIndex, event_days: set) -> list:
     """Shares per minute in the window over the median for the same clock minute on the nearest
     ``NORMAL_DAYS`` stored trading days that hold no event."""
@@ -139,7 +153,9 @@ def run(events: list[dict], db: Path = DB) -> list[dict]:
             t0 = t0.tz_localize(NY)
         grid, zero = window(t0, days)
         stock = on_grid(closes[STOCK], grid)
-        r = measure(stock, on_grid(closes[MARKET], grid), zero)
+        market = on_grid(closes[MARKET], grid)
+        r = measure(stock, market, zero)
+        r["sharpest"] = sharpest(np.log(stock / stock[zero - 1]) - np.log(market / market[zero - 1]), zero)
         r["variants"] = {}
         for name, ticker in VARIANTS.items():
             other = on_grid(closes[ticker], grid)
