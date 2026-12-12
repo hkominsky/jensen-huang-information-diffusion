@@ -4,7 +4,7 @@ Yahoo Finance serves 1-minute bars for the latest 30 days (8 days a request) and
 the latest 60 trading days, both with pre-market and after-hours trading (checked 2026-12-12).
 Everything goes into ``data/case-nvda.sqlite``. A stored bar is never changed.
 
-    python -m event_reaction.capture
+    python -m huang_diffusion.capture
 
 Exits 0 when every ticker was stored and the newest bar is recent, 1 otherwise. Each problem is
 printed on a line starting ``PROBLEM:``.
@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
-from event_reaction.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, NY, TABLES
+from huang_diffusion.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, NY, TABLES
 
 log = logging.getLogger(__name__)
 

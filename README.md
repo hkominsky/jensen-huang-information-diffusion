@@ -1,4 +1,4 @@
-# Event reaction
+# Jensen Huang information diffusion
 
 How fast did Nvidia's share price move on each piece of the news about its CEO in November and
 December 2026?
@@ -40,11 +40,11 @@ price was read, with the outcome and later changes as dated amendments.
 | File | Job |
 |---|---|
 | `idea-huang-case-study.md` | The rule, the event times and the outcome |
-| `event_reaction/events.json` | The events and their timestamps |
-| `event_reaction/measure.py` | The measurement; writes `results/case-huang.json` |
-| `event_reaction/report.py` | Builds `report/index.html` from the results and `report/template.html` |
-| `event_reaction/capture.py` | Stores minute bars from Yahoo Finance before they age out |
-| `event_reaction/settings.py` | Paths and trading hours shared by the above |
+| `huang_diffusion/events.json` | The events and their timestamps |
+| `huang_diffusion/measure.py` | The measurement; writes `results/case-huang.json` |
+| `huang_diffusion/report.py` | Builds `report/index.html` from the results and `report/template.html` |
+| `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
+| `huang_diffusion/settings.py` | Paths and trading hours shared by the above |
 | `scripts/refresh-bars.ps1` | The scheduled download |
 | `requirements-lock.txt` | The exact package versions the results were produced with |
 
@@ -66,9 +66,9 @@ python -m venv .venv
 
 | Command | What it does |
 |---|---|
-| `python -m event_reaction.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
-| `python -m event_reaction.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
-| `python -m event_reaction.report` | Rebuild the chart page from the results file alone |
+| `python -m huang_diffusion.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
+| `python -m huang_diffusion.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.report` | Rebuild the chart page from the results file alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
@@ -76,7 +76,7 @@ every Wednesday and Saturday so later events can be added; if a run fails, a fil
 download needs attention" appears on the Desktop.
 
 To add an event: write its timestamp and source into the record first, then add it to
-`event_reaction/events.json` and run `python -m event_reaction.measure`.
+`huang_diffusion/events.json` and run `python -m huang_diffusion.measure`.
 
 ## Checks
 

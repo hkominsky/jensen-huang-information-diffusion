@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from event_reaction import capture, measure
-from event_reaction.settings import NY
+from huang_diffusion import capture, measure
+from huang_diffusion.settings import NY
 
 ZERO = measure.BEFORE
 

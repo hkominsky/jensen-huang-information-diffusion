@@ -6,8 +6,8 @@ from itertools import pairwise
 
 import pandas as pd
 
-from event_reaction import capture
-from event_reaction.settings import NY
+from huang_diffusion import capture
+from huang_diffusion.settings import NY
 
 NOW = pd.Timestamp("2026-12-12 14:00", tz="UTC")
 

@@ -1,9 +1,9 @@
-"""How fast NVDA's price moved at each dated moment in ``event_reaction/events.json``.
+"""How fast NVDA's price moved at each dated moment in ``huang_diffusion/events.json``.
 
 The rule is in ``idea-huang-case-study.md``. This reads ``data/case-nvda.sqlite`` (1-minute and
 5-minute bars with extended hours), writes ``results/case-huang.json`` and rebuilds the chart page.
 
-    python -m event_reaction.measure
+    python -m huang_diffusion.measure
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from event_reaction import report
-from event_reaction.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, EARLY_CLOSE, EVENTS_PATH, NY, RESULTS_PATH, TABLES
+from huang_diffusion import report
+from huang_diffusion.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, EARLY_CLOSE, EVENTS_PATH, NY, RESULTS_PATH, TABLES
 
 STOCK = "NVDA"
 MARKET = "SPY"

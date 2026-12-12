@@ -179,8 +179,8 @@ filing study found. Volume is not reported: Yahoo gives none outside 09:30 to 16
 rerun on the same stored bars and every figure in `results/case-huang.json` is identical to the
 outcome above.
 
-- Renamed, to say what the code does: the package `case` is now `event_reaction`, and
-  `case/huang.py` is `event_reaction/measure.py`. Paths in the entries above are as they were
+- Renamed: the package `case` is now `huang_diffusion`, and `case/huang.py` is
+  `huang_diffusion/measure.py`. The project is named "Jensen Huang information diffusion". Paths in the entries above are as they were
   when written.
 - Correction to the wording of the rule, not to the code. "The hour before t0" has always been
   measured from the close of the window's first minute to the close of the last minute before

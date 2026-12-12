@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "event-reaction"
+name = "jensen-huang-information-diffusion"
 version = "0.3.0"
 description = "How fast did one stock's price move on each piece of a news story?"
 requires-python = ">=3.11"
@@ -17,10 +17,10 @@ dependencies = [
 dev = ["mypy>=1.11", "pandas-stubs>=2.2", "pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
-include = ["event_reaction*"]
+include = ["huang_diffusion*"]
 
 [tool.setuptools.package-data]
-event_reaction = ["events.json"]
+huang_diffusion = ["events.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -34,7 +34,7 @@ line-length = 120
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "PT", "RUF"]
 
 [tool.mypy]
-files = ["event_reaction"]
+files = ["huang_diffusion"]
 check_untyped_defs = true
 disallow_untyped_defs = true
 warn_unused_ignores = true

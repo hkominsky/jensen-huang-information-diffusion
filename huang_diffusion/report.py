@@ -1,6 +1,6 @@
 """Builds the chart page from the stored results. Needs no prices, only ``results/case-huang.json``.
 
-    python -m event_reaction.report
+    python -m huang_diffusion.report
 
 ``report/index.html`` is a build output: ``report/template.html`` with the results placed in it.
 It is kept in git so the charts open without running anything, and a test checks it matches.
@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from event_reaction.settings import REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
+from huang_diffusion.settings import REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
 
 PLACEHOLDER = "__DATA__"
 

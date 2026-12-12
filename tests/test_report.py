@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from event_reaction import report
-from event_reaction.settings import REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
+from huang_diffusion import report
+from huang_diffusion.settings import REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
 
 
 def test_render_places_the_results_in_the_template():
@@ -21,4 +21,4 @@ def test_render_refuses_a_template_without_one_placeholder():
 def test_the_committed_page_matches_the_committed_results():
     results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     expected = report.render(results, TEMPLATE_PATH.read_text(encoding="utf-8"))
-    assert REPORT_PATH.read_text(encoding="utf-8") == expected, "run: python -m event_reaction.report"
+    assert REPORT_PATH.read_text(encoding="utf-8") == expected, "run: python -m huang_diffusion.report"
