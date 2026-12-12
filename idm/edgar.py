@@ -6,7 +6,7 @@ Three public sources, all free:
 * The submissions API lists each company's filings with ``acceptanceDateTime``, the second the
   filing became public. Companies that file very often (banks) have their list split over several
   files; every file that reaches back to the start date is read.
-* Each filing's SGML header repeats the acceptance time in New York time and lists the documents
+* Each filing's header page (`-index-headers.html`) repeats the acceptance time in New York time and lists the documents
   in the filing, which is where the press release exhibit (99.1) shows. The header time is stored
   beside the API time so the two can be checked against each other.
 
@@ -17,6 +17,7 @@ GOOGL) share a CIK, so each gets a copy of every filing.
 
 from __future__ import annotations
 
+import html
 import logging
 import os
 import re
@@ -128,12 +129,13 @@ DOC_TYPE = re.compile(r"<DOCUMENT>\s*<TYPE>\s*([^\s<]+)")
 
 def parse_header(text: str) -> tuple[str | None, list[str]]:
     """Acceptance time (New York wall time, YYYYMMDDHHMMSS) and the document types of a filing."""
+    text = html.unescape(text)  # the index page escapes the document list
     accepted = ACCEPTED.search(text)
     return (accepted.group(1) if accepted else None), [t.upper() for t in DOC_TYPE.findall(text)]
 
 
 def header_url(cik: str, accession: str) -> str:
-    return f"{ARCHIVE_URL}{int(cik)}/{accession.replace('-', '')}/{accession}.hdr.sgml"
+    return f"{ARCHIVE_URL}{int(cik)}/{accession.replace('-', '')}/{accession}-index-headers.html"
 
 
 def has_press_release(exhibits: str | None) -> bool:
@@ -183,6 +185,8 @@ def ingest_headers(con: sqlite3.Connection, client: Client) -> int:
     todo = con.execute("SELECT DISTINCT accession, cik FROM filings WHERE form = '8-K' AND exhibits IS NULL").fetchall()
     for n, (accession, cik) in enumerate(todo, 1):
         accepted, types = parse_header(client.get(header_url(cik, accession)).text)
+        if accepted is None or not types:
+            raise RuntimeError(f"unexpected header format for {accession}")
         con.execute("UPDATE filings SET header_accepted = ?, exhibits = ? WHERE accession = ?",
                     (accepted, ",".join(types), accession))
         if n % 100 == 0:

@@ -19,14 +19,15 @@ HEADER = """<SEC-HEADER>0000000001-26-000003.hdr.sgml : 20261030
 <ACCEPTANCE-DATETIME>20261030103122
 <TYPE>8-K
 <ITEMS>2.02
-<DOCUMENT>
-<TYPE>8-K
-<SEQUENCE>1
-</DOCUMENT>
-<DOCUMENT>
-<TYPE>EX-99.1
-<SEQUENCE>2
-</DOCUMENT>
+</SEC-HEADER>
+<PRE>&lt;DOCUMENT&gt;
+&lt;TYPE&gt;8-K
+&lt;SEQUENCE&gt;1
+&lt;/DOCUMENT&gt;
+&lt;DOCUMENT&gt;
+&lt;TYPE&gt;EX-99.1
+&lt;SEQUENCE&gt;2
+&lt;/DOCUMENT&gt;
 """
 
 
@@ -88,7 +89,7 @@ def test_ingest_reads_older_lists_and_copies_filings_to_each_share_class(con):
                                  "2": {"cik_str": 2, "ticker": "BRK-B"}},
         "CIK0000000001.json": payload, "CIK0000000001-submissions-001.json": older,
         "CIK0000000002.json": {"filings": {"recent": {k: [] for k in ARRAYS}, "files": []}},
-        ".hdr.sgml": HEADER})
+        "-index-headers.html": HEADER})
     assert edgar.fill_ciks(con, client) == []
     counts = edgar.ingest_filings(con, client, date(2026, 9, 1))
     assert counts == {"GOOG": 3, "GOOGL": 3, "BRK.B": 0}
