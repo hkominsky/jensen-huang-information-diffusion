@@ -5,6 +5,9 @@ the latest 60 trading days, both with pre-market and after-hours trading (checke
 Everything goes into ``data/case-nvda.sqlite``. A stored bar is never changed.
 
     python -m event_reaction.capture
+
+Exits 0 when every ticker was stored and the newest bar is recent, 1 otherwise. Each problem is
+printed on a line starting ``PROBLEM:``.
 """
 
 from __future__ import annotations
@@ -12,23 +15,25 @@ from __future__ import annotations
 import logging
 import sqlite3
 import time as clock
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, time
 from pathlib import Path
 
 import pandas as pd
+import yfinance as yf
+
+from event_reaction.settings import DAY_CLOSE, DAY_OPEN, DB_PATH, NY, TABLES
 
 log = logging.getLogger(__name__)
 
-ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "case-nvda.sqlite"
-NY = "America/New_York"
 TICKERS = ["NVDA", "SPY", "QQQ", "SMH", "AMD"]
-DAY_OPEN, DAY_CLOSE = time(4, 0), time(20, 0)
-CLOSED_AFTER = time(20, 15)     # today's bars are kept only once after-hours trading has ended
+CLOSED_AFTER = time(20, 15)  # today's bars are kept only once after-hours trading has ended
 ONE_MIN_KEPT_DAYS = 30
+MAX_AGE_DAYS = 10  # a newest 1-minute bar older than this is a problem
+BAD_SHARE_WARNING = 0.01  # warn when more than this share of a download fails validation
+PRICE_TOLERANCE = 1e-6  # rounding allowed when checking high and low against the other prices
 BAR_COLUMNS = ["open", "high", "low", "close", "volume"]
-KINDS = {"5m": "bars_5m_ext", "1m": "bars_1m_ext"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS {table} (
@@ -44,14 +49,17 @@ CREATE TABLE IF NOT EXISTS {table} (
 ) WITHOUT ROWID;
 """
 
+Fetcher = Callable[..., pd.DataFrame]
+
 
 @contextmanager
-def connect(path: Path | None = None):
+def connect(path: Path | None = None) -> Iterator[sqlite3.Connection]:
+    """Open the bar store, creating the tables if needed. Commits on a clean exit."""
     path = Path(path or DB_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     try:
-        for table in KINDS.values():
+        for table in TABLES.values():
             con.executescript(SCHEMA.format(table=table))
         yield con
         con.commit()
@@ -59,35 +67,61 @@ def connect(path: Path | None = None):
         con.close()
 
 
-def normalize(raw: pd.DataFrame) -> pd.DataFrame:
-    """Raw yfinance frame -> validated bars indexed by UTC bar start, 04:00 to 20:00 on weekdays."""
+def normalize(raw: pd.DataFrame, label: str = "") -> pd.DataFrame:
+    """Raw yfinance frame -> validated bars indexed by UTC bar start, 04:00 to 20:00 on weekdays.
+
+    Rows with a missing value, an impossible price or a repeated timestamp are dropped, and the
+    number dropped for each reason is logged.
+    """
     df = raw.rename(columns={"Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
-    df = df.set_axis(pd.to_datetime(df.index, utc=True))[BAR_COLUMNS].dropna()
-    local = df.index.tz_convert(NY)
+    df = df.set_axis(pd.to_datetime(df.index, utc=True))[BAR_COLUMNS]
+    received = len(df)
+    df = df.dropna()
+    missing = received - len(df)
+    local = pd.DatetimeIndex(df.index).tz_convert(NY)
     df = df[(local.time >= DAY_OPEN) & (local.time < DAY_CLOSE) & (local.day_of_week < 5)]
+    in_hours = len(df)
     ok = (
         (df[["open", "high", "low", "close"]] > 0).all(axis=1)
-        & (df["high"] >= df[["open", "close", "low"]].max(axis=1) - 1e-6)
-        & (df["low"] <= df[["open", "close", "high"]].min(axis=1) + 1e-6)
+        & (df["high"] >= df[["open", "close", "low"]].max(axis=1) - PRICE_TOLERANCE)
+        & (df["low"] <= df[["open", "close", "high"]].min(axis=1) + PRICE_TOLERANCE)
         & (df["volume"] >= 0)
     )
     df = df[ok]
-    return df[~df.index.duplicated(keep="first")].sort_index()
+    invalid = in_hours - len(df)
+    df = df[~df.index.duplicated(keep="first")].sort_index()
+    repeated = in_hours - invalid - len(df)
+    dropped = missing + invalid + repeated
+    if dropped:
+        level = logging.WARNING if dropped > BAD_SHARE_WARNING * received else logging.INFO
+        log.log(
+            level,
+            "%s: dropped %d of %d bars (%d with a missing value, %d with an impossible price, %d repeated)",
+            label or "bars",
+            dropped,
+            received,
+            missing,
+            invalid,
+            repeated,
+        )
+    return df
 
 
 def drop_open_day(df: pd.DataFrame, now_ny: pd.Timestamp) -> pd.DataFrame:
     """Remove today's bars unless after-hours trading has ended: a live day is incomplete."""
     if now_ny.time() >= CLOSED_AFTER:
         return df
-    return df[df.index.tz_convert(NY).date < now_ny.date()]
+    return df[pd.DatetimeIndex(df.index).tz_convert(NY).date < now_ny.date()]
 
 
 def insert_bars(con: sqlite3.Connection, kind: str, ticker: str, bars: pd.DataFrame) -> int:
     """Store bars. A bar already stored is left as it is. Returns new rows."""
     stamp = datetime.now(UTC).isoformat(timespec="seconds")
-    rows = [(ticker, int(ts.timestamp()), *(float(r[c]) for c in BAR_COLUMNS), stamp) for ts, r in bars.iterrows()]
+    starts = pd.DatetimeIndex(bars.index)
+    values = bars[BAR_COLUMNS].to_numpy(dtype=float)
+    rows = [(ticker, int(ts.timestamp()), *map(float, row), stamp) for ts, row in zip(starts, values, strict=True)]
     before = con.total_changes
-    con.executemany(f"INSERT OR IGNORE INTO {KINDS[kind]} VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
+    con.executemany(f"INSERT OR IGNORE INTO {TABLES[kind]} VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
     return con.total_changes - before
 
 
@@ -105,27 +139,49 @@ def requests_1m(now: pd.Timestamp, newest: pd.Timestamp | None) -> list[tuple[pd
 
 
 def fetch(ticker: str, kind: str, start: pd.Timestamp | None = None, end: pd.Timestamp | None = None) -> pd.DataFrame:
-    import yfinance as yf
-
-    span = {"start": start.to_pydatetime(), "end": end.to_pydatetime()} if start is not None else {"period": "60d"}
-    raw = yf.download(ticker, interval=kind, auto_adjust=False, prepost=True, progress=False,
-                      multi_level_index=False, threads=False, **span)
+    """Download one ticker's bars from Yahoo: the given span, or the latest 60 days without one."""
+    if start is not None and end is not None:
+        span: dict[str, object] = {"start": start.to_pydatetime(), "end": end.to_pydatetime()}
+    else:
+        span = {"period": "60d"}
+    raw = yf.download(
+        ticker,
+        interval=kind,
+        auto_adjust=False,
+        prepost=True,
+        progress=False,
+        multi_level_index=False,
+        threads=False,
+        **span,
+    )
     if raw is None or raw.empty:
         return pd.DataFrame(columns=BAR_COLUMNS)
-    return drop_open_day(normalize(raw), pd.Timestamp.now(tz=NY))
+    return drop_open_day(normalize(raw, f"{ticker} {kind}"), pd.Timestamp.now(tz=NY))
 
 
-def capture(con: sqlite3.Connection, tickers: list[str] | None = None, pause_s: float = 0.6, fetcher=fetch,
-            now: pd.Timestamp | None = None) -> dict[str, int]:
-    """Store what Yahoo serves for each ticker. Returns new rows per ticker; -1 marks a failure."""
+def newest_1m(con: sqlite3.Connection, ticker: str) -> pd.Timestamp | None:
+    """Start of the newest stored 1-minute bar for a ticker."""
+    ts = con.execute(f"SELECT MAX(ts) FROM {TABLES['1m']} WHERE ticker = ?", (ticker,)).fetchone()[0]
+    return pd.Timestamp(ts, unit="s", tz="UTC") if ts else None
+
+
+def capture(
+    con: sqlite3.Connection,
+    tickers: list[str] | None = None,
+    pause_s: float = 0.6,
+    fetcher: Fetcher | None = None,
+    now: pd.Timestamp | None = None,
+) -> tuple[dict[str, int], list[str]]:
+    """Store what Yahoo serves for each ticker. Returns new rows per stored ticker, and the
+    tickers that failed."""
     now = now or pd.Timestamp.now(tz="UTC")
-    counts = {}
+    fetcher = fetcher or fetch
+    counts: dict[str, int] = {}
+    failed: list[str] = []
     for ticker in tickers or TICKERS:
         try:
-            newest = con.execute("SELECT MAX(ts) FROM bars_1m_ext WHERE ticker = ?", (ticker,)).fetchone()[0]
-            newest = pd.Timestamp(newest, unit="s", tz="UTC") if newest else None
             new = 0
-            for start, end in requests_1m(now, newest):
+            for start, end in requests_1m(now, newest_1m(con, ticker)):
                 new += insert_bars(con, "1m", ticker, fetcher(ticker, "1m", start, end))
                 con.commit()
                 clock.sleep(pause_s)
@@ -133,34 +189,54 @@ def capture(con: sqlite3.Connection, tickers: list[str] | None = None, pause_s: 
             con.commit()
             counts[ticker] = new
             log.info("%s: %d new bars", ticker, new)
-        except Exception as exc:  # noqa: BLE001 - yfinance raises many types; the failure is logged and the run goes on
-            counts[ticker] = -1
-            log.warning("%s failed: %s: %s", ticker, type(exc).__name__, exc)
+        except Exception:
+            # yfinance raises many types. One ticker failing must not stop the others; the
+            # failure is reported through the return value and the exit code.
+            failed.append(ticker)
+            log.exception("%s failed", ticker)
         clock.sleep(pause_s)
-    return counts
+    return counts, failed
+
+
+def problems(con: sqlite3.Connection, failed: list[str], now: pd.Timestamp) -> list[str]:
+    """What is wrong after a run, in plain words. Empty when the run was clean."""
+    found = []
+    if failed:
+        found.append(f"{len(failed)} tickers failed: {', '.join(sorted(failed))}.")
+    newest = newest_1m(con, TICKERS[0])
+    if newest is None:
+        found.append(f"No {TICKERS[0]} minute bars are stored.")
+    else:
+        age_days = (now - newest) / pd.Timedelta(days=1)
+        if age_days > MAX_AGE_DAYS:
+            found.append(f"The newest {TICKERS[0]} minute bar is {age_days:.1f} days old.")
+    return found
 
 
 def status(con: sqlite3.Connection) -> list[str]:
+    """One line per ticker and bar size: how many bars are stored and the span they cover."""
     lines = []
-    for kind, table in KINDS.items():
-        for ticker, n, lo, hi in con.execute(f"SELECT ticker, COUNT(*), MIN(ts), MAX(ts) FROM {table} GROUP BY ticker ORDER BY ticker"):
-            span = " .. ".join(pd.Timestamp(t, unit="s", tz="UTC").tz_convert(NY).strftime("%Y-%m-%d %H:%M") for t in (lo, hi))
-            lines.append(f"{kind} {ticker}: {n} bars, {span}")
+    for kind, table in TABLES.items():
+        query = f"SELECT ticker, COUNT(*), MIN(ts), MAX(ts) FROM {table} GROUP BY ticker ORDER BY ticker"
+        for ticker, n, lo, hi in con.execute(query):
+            first, last = (
+                pd.Timestamp(t, unit="s", tz="UTC").tz_convert(NY).strftime("%Y-%m-%d %H:%M") for t in (lo, hi)
+            )
+            lines.append(f"{kind} {ticker}: {n} bars, {first} .. {last}")
     return lines
 
 
-def main() -> None:
+def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     with connect() as con:
-        counts = capture(con)
-        failed = sorted(t for t, n in counts.items() if n < 0)
-        print(f"{len(counts) - len(failed)} tickers stored, {sum(n for n in counts.values() if n > 0)} new bars, "
-              f"{len(failed)} failed{': ' + ', '.join(failed) if failed else ''}")
+        counts, failed = capture(con)
+        print(f"{len(counts)} tickers stored, {sum(counts.values())} new bars, {len(failed)} failed")
         print("\n".join(status(con)))
-        newest = con.execute("SELECT MAX(ts) FROM bars_1m_ext WHERE ticker = ?", (TICKERS[0],)).fetchone()[0]
-        if newest:  # read by the scheduled script
-            print(f"newest {TICKERS[0]} minute bar is {(datetime.now(UTC).timestamp() - newest) / 86400:.1f} days old")
+        found = problems(con, failed, pd.Timestamp.now(tz="UTC"))
+    for problem in found:
+        print(f"PROBLEM: {problem}")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
