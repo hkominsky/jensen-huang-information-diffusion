@@ -29,6 +29,15 @@ That fits an 8-K following a press release that is already public, but these sam
 to conclude it. The figures are in `results/`, the full outcome is in the record, and
 `report/index.html` charts both samples (open it in a browser).
 
+## Case study: one company, eight moments
+
+`idea-huang-case-study.md` looks at single events instead of an average: how fast NVDA moved,
+minute by minute, at each turn of the November 2026 story around its CEO. On the surprises the
+price did most of its move in one to five minutes, pre-market included, and it moved a few minutes
+before the SEC filing times. Eight events describe themselves and nothing more.
+`report/huang.html` has the charts; `python -m case.huang` rebuilds them from
+`data/case-nvda.sqlite`.
+
 ## The rule
 
 `idea-filing-reaction-speed.md` is the source of truth: the hypothesis, the exact measurement, the
