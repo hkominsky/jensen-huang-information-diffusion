@@ -1,0 +1,38 @@
+# Exact versions the published results were produced with (Python 3.13, 2026-12-12).
+# Rebuild after changing pyproject.toml: pip install -e .[dev], then
+#   pip freeze --exclude-editable > requirements-lock.txt  (and put these lines back)
+ast_serialize==0.13.1
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+colorama==0.4.6
+curl_cffi==0.17.1
+idna==3.22
+iniconfig==2.3.1
+librt==0.17.0
+lxml==6.2.1
+mypy==2.4.1
+mypy_extensions==1.2.0
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.2
+pandas-stubs==3.1.2.261202
+pathspec==1.1.1
+peewee==4.5.3
+platformdirs==4.14.10
+pluggy==1.7.0
+protobuf==7.37.0
+pycparser==3.12
+Pygments==2.21.0
+pytest==9.2.0
+python-dateutil==4.0.0
+pytz==2026.6
+requests==2.34.2
+ruff==0.17.7
+soupsieve==4.1.4
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0
+websockets==17.4
+yfinance==1.8.0
