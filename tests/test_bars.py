@@ -80,6 +80,14 @@ def test_universe_is_fixed_after_the_first_download(con):
         seed(con)
 
 
+def test_widening_adds_only_new_stocks(con):
+    seed(con, ("AAA", "BBB"))
+    more = pd.DataFrame({"ticker": ["BBB", "CCC"], "name": "y", "cusip": "000000002"})
+    assert universe.add_members(con, more, pd.Timestamp("2026-12-12").date()) == 1
+    stored = universe.load_universe(con).set_index("ticker")
+    assert stored.loc["BBB", "added_on"] == "2026-12-11" and stored.loc["CCC", "added_on"] == "2026-12-12"
+
+
 def test_yahoo_symbol_and_holdings_parse():
     assert universe.yahoo_symbol("BRK.B") == "BRK-B"
     head = [["Fund Name:", "x"], ["Ticker Symbol:", "SPY"], ["Holdings:", "As of 10-Dec-2026"], [None, None],

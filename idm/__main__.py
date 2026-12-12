@@ -21,6 +21,17 @@ def cmd_universe(_args) -> None:
     print(f"stored {n} tickers (members plus {config.BENCHMARK}) on {today}; holdings file: {as_of}")
 
 
+def cmd_widen(_args) -> None:
+    today = pd.Timestamp.now(tz=config.NY).date()
+    config.RAW_DIR.mkdir(parents=True, exist_ok=True)
+    with store.connect() as con:
+        for fund in ("mdy", "spsm"):
+            content = universe.fetch_holdings(fund)
+            members, as_of = universe.parse_holdings(content, universe.FUNDS[fund][1])
+            (config.RAW_DIR / f"{fund}_holdings_{today}.xlsx").write_bytes(content)
+            print(f"{universe.FUNDS[fund][0]}: {universe.add_members(con, members, today)} added of {len(members)}; {as_of}")
+
+
 def cmd_bars(args) -> None:
     with store.connect() as con:
         counts = bars.ingest(con, tickers=args.tickers, resume=args.resume)
@@ -73,6 +84,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="idm")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("universe", help="download and fix the S&P 500 list (once)").set_defaults(fn=cmd_universe)
+    sub.add_parser("widen", help="add the S&P 400 and 600 (variant 4 of the record)").set_defaults(fn=cmd_widen)
     p = sub.add_parser("bars", help="store every 5-minute bar Yahoo still serves")
     p.add_argument("--resume", action="store_true", help="skip tickers already downloaded today")
     p.add_argument("--tickers", nargs="*", help="only these tickers")
