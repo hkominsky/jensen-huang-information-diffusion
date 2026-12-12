@@ -89,7 +89,7 @@ def test_yahoo_symbol_and_holdings_parse():
     other = [["US DOLLAR", "-", "999999999", "1", "0.1", "-", "5", "USD"], ["S+P500 EMINI FUT", "ESH7", "-", "1", "0", "-", "1", "USD"],
              [None] * 8, ["Distributor: someone"] + [None] * 7]
     buf = io.BytesIO()
-    pd.DataFrame(head + stocks + other).to_excel(buf, header=False, index=False)
+    pd.DataFrame([r + [None] * (8 - len(r)) for r in head + stocks + other]).to_excel(buf, header=False, index=False)
     out, as_of = universe.parse_holdings(buf.getvalue())
     assert as_of == "As of 10-Dec-2026"
     assert len(out) == 500 and "BRK.B" in set(out["ticker"]) and "ESH7" not in set(out["ticker"])
