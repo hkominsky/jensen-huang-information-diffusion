@@ -204,3 +204,17 @@ computed. The review ran the measurement on synthetic bars only.
   near 6%); for a reaction only just above the pass mark 1 threshold, pass mark 3 can read "slow"
   about half the time in a sample the size of the hold-back, because noise alone gives a half-life
   near 65 minutes. A hold-back "slow" with a weak mark 1 should be read with that in mind.
+
+2026-12-12, first event count (filing times and the trading calendar only; no price read):
+
+- S&P 500 alone: 43 included events on 24 days in the explored period and 13 on 8 days in the
+  hold-back. Of its 1,714 8-Ks since 2026-09-01, about 95% were accepted before 09:30 or after
+  16:00 New York time. The "roughly 225" expected under Assumptions was wrong.
+- Variant 4 applied, once: the universe is now the S&P 1500 (the holdings of the SPDR S&P 500,
+  S&P MidCap 400 and Portfolio S&P 600 funds as of 2026-12-10), 1,503 tickers. Bars for the added
+  1,000 were downloaded on 2026-12-12, a Saturday, so they cover the same 60 days. Every acceptance
+  time in the API matches the time in the filing's own header (4,626 original 8-Ks, 0 differences).
+- Count after widening: 123 included events on 37 days in the explored period (150 on 30 needed)
+  and 33 on 15 days in the hold-back (50 on 12 needed). Both are short of pass mark 5. The
+  minimums are not changed. Unless the run's own completeness check moves the counts, both samples
+  will read "too few events" and the extension is the first sample that can give a verdict.
