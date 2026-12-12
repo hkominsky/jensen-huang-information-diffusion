@@ -282,17 +282,34 @@ def measure_event(
     )
 
 
-def run(events: list[dict[str, str]], db: Path = DB_PATH) -> list[EventResult]:
-    """Measure every event against the bars stored in ``db``, which is opened read-only."""
+@dataclass(frozen=True)
+class Stored:
+    """The stored bars as the measurement reads them."""
+
+    closes: dict[str, pd.Series]  # minute closes for each ticker
+    days: list[date]  # trading days, from the market's own 5-minute bars
+    early: set[date]  # half-days among them
+    one_min_from: pd.Timestamp  # start of the stored 1-minute bars
+
+
+def stored(db: Path = DB_PATH) -> Stored:
+    """Read the bars in ``db``, which is opened read-only."""
     tickers = (STOCK, MARKET, SECTOR, PEER)
     with closing(sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)) as con:
         one = {t: load(con, "1m", t) for t in tickers}
         five = {t: load(con, "5m", t) for t in tickers}
-    closes = {t: minute_closes(one[t], five[t]) for t in tickers}
-    days = sorted(set(pd.DatetimeIndex(five[MARKET].index).tz_convert(NY).date))
-    early = early_close_days(five[MARKET])
-    one_min_from = one[STOCK].index.min()
-    return [measure_event(e, closes, days, early, one_min_from) for e in events]
+    return Stored(
+        closes={t: minute_closes(one[t], five[t]) for t in tickers},
+        days=sorted(set(pd.DatetimeIndex(five[MARKET].index).tz_convert(NY).date)),
+        early=early_close_days(five[MARKET]),
+        one_min_from=one[STOCK].index.min(),
+    )
+
+
+def run(events: list[dict[str, str]], db: Path = DB_PATH) -> list[EventResult]:
+    """Measure every event against the bars stored in ``db``."""
+    bars = stored(db)
+    return [measure_event(e, bars.closes, bars.days, bars.early, bars.one_min_from) for e in events]
 
 
 def main() -> None:
