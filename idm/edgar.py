@@ -138,8 +138,14 @@ def header_url(cik: str, accession: str) -> str:
     return f"{ARCHIVE_URL}{int(cik)}/{accession.replace('-', '')}/{accession}-index-headers.html"
 
 
-def has_press_release(exhibits: str | None) -> bool:
-    return isinstance(exhibits, str) and any(e.startswith("EX-99.1") for e in exhibits.split(","))
+PRESS_RELEASE = re.compile(r"^EX-99(\.0?1)?$")  # EX-99, EX-99.1 and EX-99.01 are one exhibit number written three ways
+
+
+def has_press_release(exhibits: str | None) -> bool | None:
+    """None when the filing's header has not been read."""
+    if not isinstance(exhibits, str):
+        return None
+    return any(PRESS_RELEASE.match(e) for e in exhibits.split(","))
 
 
 # --------------------------------------------------------------------------- download and storage

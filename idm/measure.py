@@ -2,8 +2,10 @@
 
 The rule and its pass marks are fixed in ``idea-filing-reaction-speed.md``. In short:
 
-* Event time ``t0`` is the second EDGAR accepted the filing. Bar 0 is the first 5-minute bar that
-  starts at or after ``t0``; the bar containing ``t0`` counts as "before".
+* Event time ``t0`` is the second EDGAR accepted the filing. Bar 0 is the 5-minute bar that
+  contains ``t0``, so "after" starts with the bar the filing landed in and "before" is the bars that
+  had closed by then. (The record first counted the bar containing ``t0`` as "before", which files a
+  reaction that takes two minutes under the wrong heading; see its amendment of 2026-12-12.)
 * Per bar, the absolute market-adjusted return (stock log return minus the benchmark's) and the
   volume are divided by that stock's median for the same time-of-day bar over a pool of non-event
   days. The average of such a ratio is above 1 on ordinary days too (the mean of a right-skewed
@@ -81,7 +83,7 @@ class Panel:
     days: list[date]
     values: dict[str, dict[str, np.ndarray]]  # measure -> ticker -> (n_days, N_BARS)
     full_day: np.ndarray  # False on early closes
-    dollar_volume: dict[str, float]  # ticker -> mean daily dollar volume over the panel
+    dollars: dict[str, np.ndarray]  # ticker -> (n_days,) dollar volume traded that day
 
 
 def bar_frame(bars: pd.DataFrame) -> pd.DataFrame:
@@ -114,7 +116,7 @@ def build_panel(bars: dict[str, pd.DataFrame], benchmark: str = config.BENCHMARK
     days = sorted(bench["day"].unique())
     bench_ret = _matrix(bench, "ret", days)
     values: dict[str, dict[str, np.ndarray]] = {m: {} for m in MEASURES}
-    dollar_volume = {}
+    dollars = {}
     for ticker, raw in bars.items():
         if ticker == benchmark:
             continue
@@ -124,14 +126,20 @@ def build_panel(bars: dict[str, pd.DataFrame], benchmark: str = config.BENCHMARK
             continue
         values["abs_return"][ticker] = np.abs(_matrix(frame, "ret", days) - bench_ret)
         values["volume"][ticker] = _matrix(frame, "volume", days)
-        dollar_volume[ticker] = float(frame["dollars"].sum() / len(days))
+        dollars[ticker] = frame.groupby("day")["dollars"].sum().reindex(days, fill_value=0.0).to_numpy(dtype=float)
     # an early close leaves the benchmark's afternoon bars missing
     full_day = ~np.isnan(bench_ret).any(axis=1)
-    return Panel(days=days, values=values, full_day=full_day, dollar_volume=dollar_volume)
+    return Panel(days=days, values=values, full_day=full_day, dollars=dollars)
 
 
-def liquidity_halves(dollar_volume: dict[str, float]) -> dict[str, str]:
-    """Split the universe at its median dollar volume."""
+def liquidity_halves(panel: Panel, pool: dict[str, np.ndarray]) -> dict[str, str]:
+    """Split the universe at its median daily dollar volume. Only each stock's non-event days are
+    counted, so trading around a filing, the hold-back's included, cannot move a stock between halves."""
+    dollar_volume = {}
+    for ticker, daily in panel.dollars.items():
+        quiet = pool[ticker][:, 0]
+        if quiet.any():
+            dollar_volume[ticker] = float(daily[quiet].mean())
     median = float(np.median(list(dollar_volume.values()))) if dollar_volume else 0.0
     return {t: "high" if v > median else "low" for t, v in dollar_volume.items()}
 
@@ -146,7 +154,7 @@ def locate(filings: pd.DataFrame, days: list[date], full_day: np.ndarray) -> pd.
     ev["day"] = local.date
     index = {d: i for i, d in enumerate(days)}
     ev["day_idx"] = [index.get(d, -1) for d in ev["day"]]
-    ev["bar0"] = np.ceil((secs - OPEN_MIN * 60) / (BAR_MIN * 60)).astype(int)
+    ev["bar0"] = np.floor((secs - OPEN_MIN * 60) / (BAR_MIN * 60)).astype(int)
     on_full_day = np.array([i >= 0 and bool(full_day[i]) for i in ev["day_idx"]], dtype=bool)
     ev["in_hours"] = on_full_day & (secs >= OPEN_MIN * 60) & (secs <= LAST_T0_MIN * 60)
     return ev
@@ -163,13 +171,20 @@ def blocked_days(filings: pd.DataFrame, days: list[date]) -> dict[str, np.ndarra
     for ticker, dates in pd.Series(local).groupby(filings["ticker"].to_numpy()):
         mask = np.zeros(n, dtype=bool)
         for d in set(dates):
-            if not n or d < days[0] - timedelta(days=4) or d > days[-1] + timedelta(days=4):
+            if not n or d < days[0] - timedelta(days=5) or d > days[-1] + timedelta(days=5):
                 continue  # too far outside the calendar to be next to one of its days
-            i = int(np.searchsorted(arr, d))  # first trading day on or after d
-            near = (i - 1, i, i + 1) if i < n and days[i] == d else (i - 1, i)
-            for j in near:
-                if 0 <= j < n:
-                    mask[j] = True
+            if days[0] <= d <= days[-1]:
+                i = int(np.searchsorted(arr, d))  # first trading day on or after d
+                near = (i - 1, i, i + 1) if days[i] == d else (i - 1, i)
+                for j in near:
+                    if 0 <= j < n:
+                        mask[j] = True
+            else:  # outside the calendar the neighbours are taken to be the nearest weekdays
+                day64 = np.datetime64(d)
+                before = np.busday_offset(day64, -1, roll="forward").astype(object)
+                after = np.busday_offset(day64, 1, roll="backward").astype(object)
+                mask[0] |= after == days[0]
+                mask[-1] |= before == days[-1]
         out[ticker] = mask
     return out
 
@@ -333,7 +348,7 @@ def curve(paths: np.ndarray, placebos: np.ndarray) -> dict:
         mean = np.nanmean(paths, axis=0) if len(paths) else np.full(width, np.nan)
         se = np.nanstd(paths, axis=0, ddof=1) / np.sqrt(n) if len(paths) > 1 else np.full(width, np.nan)
         plc = np.nanmean(placebos, axis=0) if len(placebos) else np.full(width, np.nan)
-    return {"offsets_min": OFFSETS_MIN, "mean_ratio": mean.tolist(), "se": se.tolist(), "placebo": plc.tolist(), "n": n.tolist()}
+    return {"offsets_min": OFFSETS_MIN, "mean_ratio": mean.tolist(), "se_unclustered": se.tolist(), "placebo": plc.tolist(), "n": n.tolist()}
 
 
 def curve_half_life(paths: np.ndarray, placebos: np.ndarray) -> float:
@@ -453,16 +468,16 @@ def analyse(filings: pd.DataFrame, bars: dict[str, pd.DataFrame], sample: str, s
     lo = pd.Timestamp(start, tz=config.NY).tz_convert("UTC")
     hi = (pd.Timestamp(end, tz=config.NY) + pd.Timedelta(days=1)).tz_convert("UTC")
     panel = build_panel({t: b[(b.index >= lo) & (b.index < hi)] for t, b in bars.items()})
-    filings = filings[filings["ticker"].isin(panel.values["abs_return"])]
+    filings = filings[filings["ticker"].isin(panel.values["abs_return"])]  # a stock without bars has no events
     norms = normalise(panel, pool_masks(panel, blocked_days(filings, panel.days)))
     ev = locate(filings, panel.days, panel.full_day)
     ev = select_events(ev[(ev["day"] >= start) & (ev["day"] <= end)], norms)
     ev["sample"] = "extension" if sample == "extension" else np.where(ev["day"] >= holdback_start, "holdback", "explore")
     chosen = ev[(ev["sample"] == sample) & (ev["status"] == "included")].copy()
-    halves = liquidity_halves(panel.dollar_volume)
+    halves = liquidity_halves(panel, norms.pool)
     chosen["half"] = chosen["ticker"].map(halves)
     chosen["item_group"] = chosen["items"].map(item_group)
-    chosen["press_release"] = np.where(chosen["has_press_release"].astype(bool), "with_99.1", "without_99.1")
+    chosen["press_release"] = chosen["has_press_release"].map({True: "with_99.1", False: "without_99.1"}).fillna("unknown")
     pool_days = np.array([int(m[:, 0].sum()) for m in norms.pool.values()])
     result: dict = {
         "sample": sample, "block": [str(start), str(end)], "holdback_start": str(holdback_start) if holdback_start else None,

@@ -82,7 +82,7 @@ def main() -> None:
     p = sub.add_parser("count", help="count events per sample without reading prices")
     p.add_argument("sample", nargs="?", default="explore", choices=["explore", "extension"])
     p.set_defaults(fn=cmd_count)
-    p = sub.add_parser("run", help="measure one sample; the hold-back and the extension run once")
+    p = sub.add_parser("run", help="measure one sample; each runs once")
     p.add_argument("sample", choices=["explore", "holdback", "extension"])
     p.set_defaults(fn=cmd_run)
     args = parser.parse_args()

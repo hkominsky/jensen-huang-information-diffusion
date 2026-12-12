@@ -68,6 +68,8 @@ def test_parse_header_reads_time_and_exhibits():
     accepted, types = edgar.parse_header(HEADER)
     assert accepted == "20261030103122" and types == ["8-K", "EX-99.1"]
     assert edgar.has_press_release("8-K,EX-99.1") and not edgar.has_press_release("8-K,EX-10.1")
+    assert edgar.has_press_release("EX-99") and edgar.has_press_release("EX-99.01")
+    assert not edgar.has_press_release("8-K,EX-99.10,EX-99.2") and edgar.has_press_release(None) is None
 
 
 def test_no_request_without_a_user_agent(tmp_path, monkeypatch):
@@ -109,21 +111,35 @@ def test_header_time_is_checked_against_the_api_time():
 
 
 def test_the_hold_back_runs_once_and_only_on_the_explored_code(tmp_path):
+    day = date(2026, 12, 20)
+    study.check_allowed(None, "explore", day, tmp_path)
     with pytest.raises(RuntimeError, match="has not been run"):
-        study.check_allowed("holdback", date(2026, 12, 20), tmp_path)
+        study.check_allowed(None, "holdback", day, tmp_path)
     (tmp_path / "explore.json").write_text(json.dumps({"code_hash": "something else"}))
-    with pytest.raises(RuntimeError, match="code has changed"):
-        study.check_allowed("holdback", date(2026, 12, 20), tmp_path)
-    (tmp_path / "explore.json").write_text(json.dumps({"code_hash": study.code_hash()}))
-    study.check_allowed("holdback", date(2026, 12, 20), tmp_path)
-    with pytest.raises(RuntimeError, match=r"after 2027-02-12"):
-        study.check_allowed("extension", date(2027, 2, 12), tmp_path)
-    study.check_allowed("extension", date(2027, 2, 13), tmp_path)
-    (tmp_path / "holdback.json").write_text("{}")
     with pytest.raises(RuntimeError, match="already been used"):
-        study.check_allowed("holdback", date(2026, 12, 20), tmp_path)
-    study.check_allowed("explore", date(2026, 12, 20), tmp_path)
+        study.check_allowed(None, "explore", day, tmp_path)
+    with pytest.raises(RuntimeError, match="code has changed"):
+        study.check_allowed(None, "holdback", day, tmp_path)
+    (tmp_path / "explore.json").write_text(json.dumps({"code_hash": study.code_hash()}))
+    study.check_allowed(None, "holdback", day, tmp_path)
+    with pytest.raises(RuntimeError, match=r"after 2027-02-12"):
+        study.check_allowed(None, "extension", date(2027, 2, 12), tmp_path)
+    study.check_allowed(None, "extension", date(2027, 2, 13), tmp_path)
+    (tmp_path / "holdback.started").write_text("crashed half way")
+    with pytest.raises(RuntimeError, match="already been used"):
+        study.check_allowed(None, "holdback", day, tmp_path)
 
 
-def test_the_hold_back_is_the_last_15_full_days():
-    assert study.WINDOW_START < study.HOLDBACK_START < study.WINDOW_END < study.EXTENSION_START < study.EXTENSION_END
+def test_combined_verdicts():
+    assert study.combined_verdict("pass", "pass", final=False) == "pass"
+    assert study.combined_verdict("pass", "fail: slow reaction", final=False) == "unsettled"
+    assert study.combined_verdict("fail: slow reaction", "pass", final=True) == "not supported"
+    assert study.combined_verdict("fail: slow reaction", "fail: not broad", final=True) == "fail"
+    assert study.combined_verdict("pass", "too few events", final=False) == "too few events"
+
+
+def test_the_fixed_dates_are_the_ones_in_the_record():
+    assert (study.WINDOW_START, study.HOLDBACK_START, study.WINDOW_END) == (date(2026, 9, 18), date(2026, 11, 19), date(2026, 12, 11))
+    assert (study.EXTENSION_START, study.EXTENSION_END) == (date(2026, 12, 14), date(2027, 2, 12))
+    weekdays = pd.bdate_range(study.HOLDBACK_START, study.WINDOW_END)
+    assert len(weekdays) - 2 == 15  # less Thanksgiving and the half day after it

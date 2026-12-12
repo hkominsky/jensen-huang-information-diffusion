@@ -5,9 +5,11 @@ served 60 trading days that day, 2026-09-18 to 2026-12-11; one (2026-11-27) was 
 leaves 59 full trading days. The hold-back is the last 15 of them and the explored period the 44
 before.
 
-The hold-back and the extension each run once. A finished run leaves ``results/<sample>.json``;
-while that file exists the run is refused. Both also refuse to run on code that differs from the
-code the explored period ran on.
+Every sample runs once. A run writes ``results/<sample>.started`` before it reads a price and
+``results/<sample>.json`` when it finishes; while either exists the run is refused. The hold-back
+and the extension also refuse to run on code that differs from the code the explored period ran
+on, and the hold-back refuses if the window's bars or filings have changed since then. These locks
+guard against accidents: ``measure.analyse`` itself can be called on any sample.
 """
 
 from __future__ import annotations
@@ -62,7 +64,10 @@ def count_events(con: sqlite3.Connection, sample: str = "explore") -> pd.DataFra
     start, end = block(sample)
     days = bars_mod.trading_days(con)
     days = days[(days.index >= start) & (days.index <= end)]
-    ev = measure.locate(edgar.load_filings(con), list(days.index), days["full"].to_numpy())
+    filings = edgar.load_filings(con)
+    with_bars = {r[0] for r in con.execute("SELECT DISTINCT ticker FROM bars")}
+    filings = filings[filings["ticker"].isin(with_bars)]
+    ev = measure.locate(filings, list(days.index), days["full"].to_numpy())
     ev = measure.select_events(ev[(ev["day"] >= start) & (ev["day"] <= end)])
     ev["sample"] = "extension" if sample == "extension" else np.where(ev["day"] >= HOLDBACK_START, "holdback", "explore")
     counts = ev.groupby(["sample", "status"]).size().unstack(fill_value=0)
@@ -71,35 +76,74 @@ def count_events(con: sqlite3.Connection, sample: str = "explore") -> pd.DataFra
     return counts.fillna(0).astype(int)
 
 
-def check_allowed(sample: str, today: date, results_dir: Path = RESULTS_DIR) -> None:
-    """Raise unless ``sample`` may run now."""
+def fingerprint(con: sqlite3.Connection, start: date, end: date) -> dict:
+    """What the block's data looked like: bar count, and filings near enough to touch its pool."""
+    lo = int(pd.Timestamp(start, tz=config.NY).timestamp())
+    hi = int((pd.Timestamp(end, tz=config.NY) + pd.Timedelta(days=1)).timestamp())
+    bars = con.execute("SELECT COUNT(*) FROM bars WHERE ts >= ? AND ts < ?", (lo, hi)).fetchone()[0]
+    reach = pd.Timedelta(days=6)
+    filings = con.execute("SELECT COUNT(*), COUNT(exhibits) FROM filings WHERE accepted_utc >= ? AND accepted_utc < ?", (
+        (pd.Timestamp(start, tz=config.NY) - reach).tz_convert("UTC").isoformat(timespec="seconds"),
+        (pd.Timestamp(end, tz=config.NY) + reach).tz_convert("UTC").isoformat(timespec="seconds"))).fetchone()
+    return {"bars": bars, "filings": filings[0], "filings_with_header": filings[1]}
+
+
+def check_allowed(con: sqlite3.Connection | None, sample: str, today: date, results_dir: Path = RESULTS_DIR) -> None:
+    """Raise unless ``sample`` may run now. ``con`` is needed for the data checks; without it only
+    the file locks, the code hash and the date are checked."""
+    for suffix in ("started", "json"):
+        if (results_dir / f"{sample}.{suffix}").exists():
+            raise RuntimeError(f"the {sample} run has already been used; every sample runs once")
     if sample == "explore":
         return
-    if (results_dir / f"{sample}.json").exists():
-        raise RuntimeError(f"the {sample} run has already been used; it runs once")
     explored = results_dir / "explore.json"
     if not explored.exists():
         raise RuntimeError("the explored period has not been run yet")
-    if json.loads(explored.read_text(encoding="utf-8"))["code_hash"] != code_hash():
-        raise RuntimeError("the code has changed since the explored run; rerun the explored period first or restore the code")
-    if sample == "extension" and today <= EXTENSION_END:
+    first = json.loads(explored.read_text(encoding="utf-8"))
+    if first["code_hash"] != code_hash():
+        raise RuntimeError("the code has changed since the explored run; restore the code it ran on")
+    if sample == "holdback":
+        if con is not None and first["fingerprint"] != fingerprint(con, WINDOW_START, WINDOW_END):
+            raise RuntimeError("bars or filings for the window have changed since the explored run")
+        return
+    if today <= EXTENSION_END:
         raise RuntimeError(f"the extension runs once, after {EXTENSION_END}")
+    if con is not None:
+        last_bar = bars_mod.trading_days(con).index[-1]
+        last_filing_download = con.execute("SELECT MAX(downloaded_at) FROM filings").fetchone()[0] or ""
+        if last_bar < EXTENSION_END:
+            raise RuntimeError(f"bars stop at {last_bar}; download them up to {EXTENSION_END} first")
+        if last_filing_download[:10] <= EXTENSION_END.isoformat():
+            raise RuntimeError(f"filings were last downloaded on {last_filing_download[:10]}; download them again first")
 
 
 def run(con: sqlite3.Connection, sample: str, today: date, results_dir: Path = RESULTS_DIR) -> dict:
     """Measure ``sample``, write its result files and return the summary."""
-    check_allowed(sample, today, results_dir)
+    check_allowed(con, sample, today, results_dir)
     start, end = block(sample)
     filings = edgar.load_filings(con)
     wrong = edgar.time_disagreements(filings)
     if len(wrong):
         raise RuntimeError(f"{len(wrong)} filings have a header time that differs from the API time; audit them first")
+    results_dir.mkdir(parents=True, exist_ok=True)
+    (results_dir / f"{sample}.started").write_text(f"{today.isoformat()} {code_hash()}\n", encoding="utf-8")
     result = measure.analyse(filings, load_block_bars(con, start, end), sample, start, end,
                              None if sample == "extension" else HOLDBACK_START)
     events, selection = result.pop("events"), result.pop("selection")
-    result.update(code_hash=code_hash(), run_date=today.isoformat())
-    results_dir.mkdir(parents=True, exist_ok=True)
+    result.update(code_hash=code_hash(), run_date=today.isoformat(), fingerprint=fingerprint(con, start, end))
+    (results_dir / f"{sample}.json").write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
     events.to_csv(results_dir / f"{sample}_events.csv", index=False)
     selection[selection["sample"] == sample].to_csv(results_dir / f"{sample}_selection.csv", index=False)
-    (results_dir / f"{sample}.json").write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
     return result
+
+
+def combined_verdict(explored: str, other: str, final: bool) -> str:
+    """The record's verdict over two samples: the explored period with the hold-back (first,
+    provisional) or with the extension (final)."""
+    if "too few events" in (explored, other):
+        return "too few events"
+    if explored == "pass" and other == "pass":
+        return "pass"
+    if (explored == "pass") != (other == "pass"):
+        return "not supported" if final else "unsettled"
+    return "fail"

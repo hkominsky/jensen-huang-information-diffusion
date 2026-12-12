@@ -46,9 +46,10 @@ def make_bars(filings: pd.DataFrame, effect, seed: int = 2) -> dict[str, pd.Data
         ticker = f"S{s:03d}"
         ret, vol = rng.normal(0, 0.001, (60, 78)), rng.lognormal(10 + s / 20, 0.3, (60, 78))
         for f in filings[filings["ticker"] == ticker].itertuples():
-            local = f.t0.tz_convert(NY)
-            bar0 = int(np.ceil((local.hour * 3600 + local.minute * 60 + local.second - 570 * 60) / 300))
-            for d, b, mult in effect(day_of[local.date()], bar0):
+            day = day_of[f.t0.tz_convert(NY).date()]
+            # the bar the filing landed in, found from the bar timestamps and not from the code's formula
+            bar0 = int(index[day * 78:(day + 1) * 78].searchsorted(f.t0, side="right")) - 1
+            for d, b, mult in effect(day, bar0):
                 if 0 <= b < 78:
                     ret[d, b] *= mult
                     vol[d, b] *= mult
@@ -76,6 +77,26 @@ def slow(d, bar0):
 
 def nothing(_d, _bar0):
     return []
+
+
+def inside_filing_bar(d, bar0):
+    return [(d, bar0, 10.0)]
+
+
+def just_before(d, bar0):
+    return [(d, bar0 - j, 6.0) for j in (1, 2, 3)]
+
+
+def test_a_reaction_inside_the_bar_the_filing_landed_in_counts_as_after():
+    m = run(inside_filing_bar)["measures"]["abs_return"]
+    assert m["verdict"] == "pass", m["marks"]
+    assert m["marks"]["fast"]["curve_half_life_min"] == 5
+
+
+def test_a_move_in_the_bars_before_the_filing_is_not_a_reaction():
+    m = run(just_before)["measures"]["abs_return"]
+    assert not m["marks"]["active"]["passed"]
+    assert m["marks"]["follows_filing"]["mean_difference"] < 0 and not m["marks"]["follows_filing"]["passed"]
 
 
 @pytest.mark.parametrize("sample", ["explore", "holdback"])
@@ -147,7 +168,7 @@ def test_selection_statuses():
     out = measure.select_events(ev).set_index("accession")
     assert out["status"].to_dict() == {"a": "included", "b": "overlap", "c": "included", "d": "amendment",
                                        "e": "routine_items", "f": "outside_hours", "g": "outside_hours", "h": "included"}
-    assert out.loc["a", "bar0"] == 7  # 10:00:01 falls in the 10:00 bar, so bar 0 is the 10:05 bar
+    assert out.loc["a", "bar0"] == 6  # 10:00:01 falls in the 10:00 bar, which is bar 0
     assert out.loc["h", "bar0"] == 72
 
 
@@ -166,6 +187,16 @@ def test_blocked_days_cover_the_day_before_and_after():
     blocked = measure.blocked_days(filings, list(DAYS))
     assert list(np.flatnonzero(blocked["S000"])) == [9, 10, 11]
     assert [DAYS[i] for i in np.flatnonzero(blocked["S001"])] == [date(2026, 3, 6), date(2026, 3, 9)]
+
+
+def test_filings_outside_the_calendar_block_only_the_day_next_to_them():
+    assert DAYS[0] == date(2026, 3, 2) and DAYS[-1] == date(2026, 5, 22)  # a Monday and a Friday
+    outside = {"fri": "2026-02-27", "thu": "2026-02-26", "sun": "2026-03-01",  # before the first day
+               "sat": "2026-05-23", "mon": "2026-05-25", "tue": "2026-05-26"}  # after the last day
+    filings = pd.DataFrame({"ticker": list(outside),
+                            "t0": [pd.Timestamp(f"{d} 12:00", tz=NY).tz_convert("UTC") for d in outside.values()]})
+    hit = {t: list(np.flatnonzero(m)) for t, m in measure.blocked_days(filings, list(DAYS)).items()}
+    assert hit == {"fri": [0], "thu": [], "sun": [0], "sat": [59], "mon": [59], "tue": []}
 
 
 def test_leave_one_out_ratio_and_half_life():

@@ -19,7 +19,7 @@ The sample is split in three so the result cannot be tuned:
 
 | Sample | Dates | Runs |
 |---|---|---|
-| Explored | 2026-09-18 to 2026-11-18 | Freely |
+| Explored | 2026-09-18 to 2026-11-18 | Once |
 | Hold-back | 2026-11-19 to 2026-12-11 | Once |
 | Extension | 2026-12-14 to 2027-02-12 | Once, after 2027-02-12 |
 
@@ -49,7 +49,7 @@ python -m venv .venv
 | `python -m idm bars --resume` | Store every 5-minute bar Yahoo still serves |
 | `python -m idm filings` | Download 8-K filings from EDGAR |
 | `python -m idm count` | Count events per sample without reading prices |
-| `python -m idm run explore` | Measure the explored period |
+| `python -m idm run explore` | Measure the explored period (once) |
 | `python -m idm status` | Show what is stored |
 
 Yahoo serves 5-minute bars for the latest 60 trading days only. Run `bars --resume` every week or
