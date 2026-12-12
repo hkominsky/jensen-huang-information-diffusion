@@ -1,0 +1,18 @@
+[
+ {"key": "confirmed", "title": "Affair confirmed, board opens investigation", "t0": "2026-11-08T15:12:00-05:00",
+  "source": "CNBC article, published time", "note": "A Sunday: the market was shut, and a Financial Times report had come out after Friday's close. The reading is the reaction when trading reopened on Monday."},
+ {"key": "ouster-report", "title": "Report that the board was preparing to remove him", "t0": "2026-11-11T17:40:00-05:00",
+  "source": "Wall Street Journal report, time as cited by the San Francisco Standard", "note": "Time is approximate. A second New York Times story ran about an hour earlier."},
+ {"key": "resignation", "title": "Resignation announced", "t0": "2026-11-12T08:52:41-05:00",
+  "source": "SEC EDGAR, 8-K acceptance time", "note": "Widely reported the evening before."},
+ {"key": "reinstatement", "title": "Reinstated as CEO", "t0": "2026-11-23T08:57:54-05:00",
+  "source": "SEC EDGAR, 8-K acceptance time", "note": "No earlier report found."},
+ {"key": "senate", "title": "Senate Banking Committee hearing", "t0": "2026-12-03T10:00:00-05:00",
+  "source": "Committee schedule, start time", "note": "A hearing lasts hours, so there is no single moment of news."},
+ {"key": "delay-report", "title": "Report that the quarterly filing would be late", "t0": "2026-12-04T08:58:00-05:00",
+  "source": "Semafor reporter's post on X, time from search results", "note": "Time not verified on the post itself."},
+ {"key": "late-notice", "title": "Company files its late-filing notice", "t0": "2026-12-04T16:45:13-05:00",
+  "source": "SEC EDGAR, NT 10-Q acceptance time", "note": "The delay had been reported that morning."},
+ {"key": "quarterly", "title": "Delayed quarterly report filed", "t0": "2026-12-09T16:39:34-05:00",
+  "source": "SEC EDGAR, 8-K acceptance time", "note": "The 10-Q followed two minutes later."}
+]

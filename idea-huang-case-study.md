@@ -1,0 +1,128 @@
+# Idea: Huang case study
+Date: 2026-12-12
+
+## Hypothesis
+At each of three moments in the November 2026 Jensen Huang affair (the first report, his
+resignation as Nvidia CEO, his reinstatement), at least half of NVDA's market-adjusted price move
+over the following 4 hours happened within 5 minutes of the first public timestamp, and less than
+10% of it in the hour before.
+
+This is a description of three events, not a trading rule. Nothing is bought or sold.
+
+## Why it should exist
+NVDA is one of the most heavily traded stocks in the world and is watched around the clock, so a
+headline about its CEO should be priced within minutes, including outside market hours. A slow or
+early move would mean either thin pre-market trading or news that was out before the timestamp
+used here.
+
+## Prior evidence
+Not checked for studies. Press coverage, read on 2026-12-12 before this record was written, gives
+daily figures only: shares fell on the first reports, fell sharply on the resignation, and closed
+up about 31% on the reinstatement. No intraday price around any of the three moments has been seen.
+
+## The rule
+- Events, fixed: (1) the first published report of the affair, around 2026-11-09 or 11-10;
+  (2) the resignation, 8-K accepted by EDGAR on Thu 2026-11-12 08:52:41 New York time;
+  (3) the reinstatement, 8-K accepted on Mon 2026-11-23 08:57:54. Both filings carry a press
+  release and both landed before the market opened.
+- Clock t0 for each event: the earliest public timestamp that can be verified, taken from the
+  company's press release, the first news or wire report, and the EDGAR acceptance time. The three
+  t0 values and their sources are written into this record before any intraday price is read. If
+  no earlier time can be verified for events 2 and 3, t0 is the EDGAR acceptance time.
+- Prices: NVDA, 1-minute bars including pre-market and after-hours (04:00 to 20:00). A minute with
+  no trade carries the last price. Event 1 predates the stored 1-minute bars and uses 5-minute bars.
+- Market adjustment: NVDA's log return minus SPY's over the same bar.
+- Window: 60 minutes before t0 to 240 minutes after, across the pre-market open if it falls inside.
+- Total move: cumulative adjusted return from the last bar before t0 to t0 + 240 minutes.
+- Reported per event: minutes until 10%, 50% and 90% of the total move was first reached and
+  stayed reached; the adjusted move in the hour before t0 as a share of the total; the size of
+  the total move; volume per minute against the same clock time on the 10 trading days after
+  (5 days for event 3 if fewer are clean). One chart per event.
+
+## Data needed
+- Stored on 2026-12-12 in `data/case-nvda.sqlite`, not yet looked at: 1-minute bars with extended
+  hours for NVDA, SPY, QQQ, SMH and AMD from 2026-11-12 08:41 (11 minutes before the resignation
+  filing; Yahoo serves 30 days) to 2026-12-11, and 5-minute bars with extended hours from
+  2026-09-18. Yahoo Finance, unadjusted.
+- Timestamps: EDGAR, the company's newsroom, and the earliest dated news reports.
+- No hold-back is possible: three events, each seen once.
+
+## Costs and frictions
+Not applicable: no trades. The frictions are measurement ones: pre-market trading is thin, the
+true first-public time may be earlier than any timestamp found, and event 1 has only 5-minute bars.
+
+## Benchmark
+SPY over the same minutes. NVDA is itself a large part of SPY, which pulls the adjusted move
+slightly toward zero; this is noted, not corrected.
+
+## Pass marks
+Per event, written before any intraday price was seen:
+- "Fast": 50% of the total move within 5 minutes of t0 and 90% within 30 minutes.
+- "Not early": the hour before t0 holds less than 10% of the total move.
+- An event with a total adjusted move smaller than 1% is reported as "no clear move" and gets no
+  speed reading.
+There is no overall statistical test. Three events cannot support one, and the write-up says so.
+
+## What would falsify it
+An event that is not fast, or is early, is reported as that. The timestamp, the window and the
+thresholds are not changed afterwards to make it read differently.
+
+## Variants allowed
+Three, fixed now:
+1. SMH (semiconductor fund) in place of SPY as the adjustment, shown beside the main result.
+2. AMD over the same windows, to show whether the news moved a close peer.
+3. Up to two further moments on the same rule, if added to this record with their t0 before their
+   prices are read: the congressional testimony and the report of the delayed quarterly filing.
+
+## Practical limits
+- Research only. It produces no signal and is not to be traded on.
+- Free data only.
+- The result describes these three events. It says nothing about how fast prices absorb news in
+  general; the filing study is for that.
+
+## Assumptions
+- Chosen by Hugh on 2026-12-12: look at how fast the price changed at the first news, the
+  resignation and the reinstatement.
+- Defaults filled in on his behalf: SPY as the adjustment; the 60 minutes before and 240 after;
+  the 10%, 50% and 90% points; the "fast" and "not early" thresholds; the 1% floor; the three
+  variants; EDGAR acceptance as the fallback clock.
+- Results already known when this was written: daily price moves as reported in the press (see
+  Prior evidence). The direction and rough size of each move were therefore known; the timing
+  within the day was not.
+- Dates of the events are from press coverage and EDGAR. The date and time of the first report
+  has not been pinned down yet.
+
+## Amendments
+2026-12-12, before any intraday price was read. The measurement had been run on made-up prices only.
+
+- Hugh chose to include more moments as needed and to keep the study in the public repo.
+- The events and their clocks, now fixed (New York time):
+
+| Event | t0 | Source | Confidence |
+|---|---|---|---|
+| Affair confirmed, board opens investigation | Sun 2026-11-08 15:12 | CNBC, published time | medium |
+| Report that the board was preparing to remove him | Wed 2026-11-11 17:40 | Wall Street Journal, time as cited by another outlet | medium, approximate |
+| Resignation announced | Thu 2026-11-12 08:52:41 | EDGAR 8-K acceptance | high |
+| Reinstated as CEO | Mon 2026-11-23 08:57:54 | EDGAR 8-K acceptance | high |
+| Senate Banking Committee hearing | Thu 2026-12-03 10:00 | committee schedule | high for the start, but a hearing is not one moment |
+| Report that the quarterly filing would be late | Fri 2026-12-04 08:58 | reporter's post on X, time from search results | medium |
+| Company files its late-filing notice | Fri 2026-12-04 16:45:13 | EDGAR NT 10-Q acceptance | high |
+| Delayed quarterly report filed | Wed 2026-12-09 16:39:34 | EDGAR 8-K acceptance | high |
+
+- Left out, with the reason. The first report of all (New York Times, 2026-10-29) and the
+  Financial Times report that the relationship was romantic (evening of Fri 2026-11-06): no
+  publication time could be verified for either, so no speed can be measured. The Friday report
+  is inside the weekend gap that the first event measures. The House Intelligence Committee
+  hearing (2026-12-10): closed session, no verified start time.
+- The story was public in stages. The resignation was reported the evening before the filing,
+  and the late filing was reported the morning before the company's notice. Those two official
+  moments are kept, and the "not early" reading is how that shows up.
+- Minutes are counted on the trading clock, 04:00 to 20:00. Hours when trading is shut are
+  skipped. When t0 falls while trading is shut, minute 0 is the first minute it reopens and the
+  baseline is the last price before it shut.
+- Normal volume for a minute is the median for that clock minute over the 10 nearest stored
+  trading days with no event, before or after, in place of "the 10 trading days after": the later
+  events do not have 10 days after them. Events before the stored 1-minute bars get no volume
+  reading.
+- 1-minute bars start 11 minutes before the resignation filing. Earlier minutes use 5-minute bars,
+  so the first two events are read to the nearest 5 minutes.
