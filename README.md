@@ -26,7 +26,8 @@ What the two short samples showed, for what it is worth:
 Trading was already unusual an hour before the filing and still unusual two hours after, with a
 short bump at the filing itself. Earnings filings were more active before the filing than after.
 That fits an 8-K following a press release that is already public, but these samples are too small
-to conclude it. The figures are in `results/` and the full outcome is in the record.
+to conclude it. The figures are in `results/`, the full outcome is in the record, and
+`report/index.html` charts both samples (open it in a browser).
 
 ## The rule
 
@@ -53,8 +54,11 @@ The explored and hold-back runs are used. Only the extension is left.
 | `idm/edgar.py` | 8-K filings: items, acceptance time, exhibits |
 | `idm/measure.py` | The measurement and the pass marks |
 | `idm/study.py` | The fixed dates, the event count and the run-once lock |
+| `idm2/capture.py` | Bar storage for a second study: extended hours and 1-minute bars. Stores only, measures nothing |
+| `report/build_report.py` | Builds `report/index.html` from `results/` |
+| `scripts/refresh-bars.ps1` | The scheduled download |
 
-Data lives in `data/idm.sqlite`, which is not in git. Each run's output and its run-once lock are
+Data lives in `data/idm.sqlite` and `data/idm2.sqlite`, which are not in git. Each run's output and its run-once lock are
 in `results/`, which is.
 
 ## Running it
@@ -76,15 +80,24 @@ python -m venv .venv
 | `python -m idm run holdback` | Measure the hold-back (once, used) |
 | `python -m idm run extension` | Measure the extension (once, after 2027-02-12) |
 | `python -m idm status` | Show what is stored |
+| `python -m idm2 capture` | Store extended-hours 5-minute bars, and 1-minute bars around recent filings |
+| `python -m idm2 status` | Show what the second study has stored |
+| `python report/build_report.py` | Rebuild the results page |
 
 Yahoo serves 5-minute bars for the latest 60 trading days only. Run `bars --resume` every week or
 two until 2027-02-12, or the extension sample is lost. After that date, run `filings` again and
 then `run extension`. The extension refuses to run if anything under `idm/` has changed since the
 explored run, so leave the code as it is until then.
 
-On this machine the download is automated: the Windows scheduled task "IDM refresh bars" runs
-`scripts/refresh-bars.ps1` every Wednesday and Saturday at 18:00 until 2027-02-20, and catches up
-at the next sign-in if the PC was off. Each run adds a line to `data/bars-refresh.log`.
+On this machine the downloads are automated: the Windows scheduled task "IDM refresh bars" runs
+`scripts/refresh-bars.ps1` every Wednesday and Saturday at 18:00 until 2027-06-30, and catches up
+at the next sign-in if the PC was off. It runs `idm bars --resume`, `idm filings` and
+`idm2 capture` in turn. Each run adds a line to `data/refresh.log`. If a run fails, or the newest
+stored bar is more than 10 days old, a file named "IDM download needs attention" appears on the
+Desktop and stays until a run succeeds.
+
+Yahoo also limits what the second study can store: extended-hours 5-minute bars for 60 trading
+days and 1-minute bars for 30 days, 8 days a request (checked 2026-12-12).
 
 The SEC asks automated clients to identify themselves. Before `filings` will run, put one line with
 a name and contact address in `data/sec_user_agent.txt`.

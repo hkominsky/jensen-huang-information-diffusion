@@ -152,12 +152,12 @@ steadier speed measure, on days nobody has looked at. Everything else is support
    Yahoo has stopped serving are gone and a study on those days cannot be rerun.
 2. Done 2026-12-12: the repo is on GitHub at `hkominsky/information-diffusion-model` (public).
    The run-once locks and results are pushed with it.
-3. **Make a failed download visible.** The scheduled task logs to a file nobody reads. Have the
-   script leave a warning file on the Desktop when the newest stored bar is more than 10 days old
-   or a run fails, and remove it when a run succeeds.
-4. **Draw the result.** One static page, built by a script outside `idm/` from `results/*.json`:
-   the event curve against the placebo curve from -60 to +120 minutes for both samples, with the
-   marks beside it. This is the dashboard section 5 promised, reduced to what is needed.
+3. Done 2026-12-12: a failed download is visible. The scheduled script leaves a file named
+   "IDM download needs attention" on the Desktop when a step fails, more than 50 tickers fail, or
+   the newest stored bar is more than 10 days old, and removes it after a clean run.
+4. Done 2026-12-12: `report/index.html`, built by `report/build_report.py` from `results/*.json`.
+   The event curve against the placebo curve for each sample, with the pass marks. It picks up
+   the extension when that has run.
 
 ### B. Finish study 1 (after 2027-02-12)
 
@@ -171,16 +171,15 @@ steadier speed measure, on days nobody has looked at. Everything else is support
 Nothing here reads a price on or after 2026-12-14 until study 2's single run, and that run comes
 after step 5 so study 1's extension is not read early.
 
-7. **Capture more from the same free source, stored apart.** A new package (`idm2/`, so the code
-   lock on `idm/` holds) writing to its own tables:
-   - 5-minute bars including pre-market and after-hours (04:00 to 20:00). Yahoo keeps these for
-     60 trading days, so capture has to start by early March 2027 to reach back to 2026-12-14.
-     Start in December anyway.
-   - 1-minute bars, so reactions faster than 5 minutes can be seen. Yahoo keeps these for a much
-     shorter time (about 30 days, from memory, to be checked first), so this starts before
-     mid January or the first weeks are lost. To keep it small: only for companies that filed an
-     8-K in the days being downloaded, plus SPY.
-   Both go into the scheduled task. Storing is not looking.
+7. Done 2026-12-12, and running twice a week from the scheduled task: `idm2/` stores more from
+   the same free source in its own file, `data/idm2.sqlite`. It computes nothing.
+   - 5-minute bars including pre-market and after-hours (04:00 to 20:00) for the whole universe.
+     Yahoo keeps these for 60 trading days; the first run reached back to 2026-09-18.
+   - 1-minute bars with extended hours, from 3 days before to 4 days after each 8-K, plus SPY for
+     every day. Yahoo keeps these for 30 days and gives 8 days a request (checked 2026-12-12);
+     the first run reached back to 2026-11-13.
+   The scheduled task also downloads filings each run, so step 3 knows which companies filed,
+   and it now runs until 2027-06-30. Move that date when step 8 sets study 2's end date.
 8. **Three checks before the record is written,** none of which reads a price near a fresh filing:
    - How thin extended-hours trading is, by company size, measured on the old window only
      (2026-09-18 to 2026-12-11, already seen). This decides which companies can be measured
