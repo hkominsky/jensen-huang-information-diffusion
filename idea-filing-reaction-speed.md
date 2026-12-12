@@ -156,3 +156,21 @@ Four, fixed now:
   the order the groups are listed there.
 - Storage is a single SQLite file in place of PostgreSQL, so no database server has to be running.
 - The extension starts on 2026-12-14, the first trading day after the window.
+
+2026-12-12, bar audit (data-auditor agent, before any filing was matched to a price):
+
+- 2,330,730 bars for 502 members plus SPY. All bars sit on the 5-minute grid, 09:30 to 15:55 New
+  York time, on both sides of the 2026-11-01 clock change. No duplicates, no non-positive prices,
+  no high/low breaks, no splits inside the window.
+- VYLR returned no data from Yahoo and is out of the study.
+- 2026-11-27 (half day): SPY and about two thirds of the stocks stop at 12:45, missing the last two
+  bars. The day is already outside the study (not a full day), so nothing changes.
+- 2,295 bars have zero volume, mostly with a price change, 152 of them on 2026-10-12. The rule
+  already treats a zero-volume bar as missing for the volume variant. Its price is still used.
+- About 114 thinly traded stocks have missing bars (worst: ERIE, SKYD, GL, NVR). A return after a
+  gap is measured from the bar's own open, and an event without all six bars after it is excluded,
+  as the rule says. No stock is removed by hand.
+- 2026-11-10 13:00: 43 stocks show a bad high or low. Only closes are used, so nothing changes.
+- Known limits, not fixed: the universe is today's index applied to earlier days; volume has
+  extreme one-bar spikes (200 bars above 100 times normal) that weigh on the mean-based volume
+  variant; no second price source was available to cross-check Yahoo.
