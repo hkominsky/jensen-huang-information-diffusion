@@ -1,7 +1,7 @@
 """The Huang case study: how fast NVDA's price moved at each dated moment in ``case/events.json``.
 
 The rule is in ``idea-huang-case-study.md``. This reads ``data/case-nvda.sqlite`` (1-minute and
-5-minute bars with extended hours) and writes ``results/case-huang.json`` and ``report/huang.html``.
+5-minute bars with extended hours) and writes ``results/case-huang.json`` and ``report/index.html``.
 
     python -m case.huang
 """
@@ -177,8 +177,8 @@ def main() -> None:
     results = run(events)
     out = ROOT / "results" / "case-huang.json"
     out.write_text(json.dumps(results, indent=1), encoding="utf-8")
-    template = (ROOT / "report" / "huang_template.html").read_text(encoding="utf-8")
-    (ROOT / "report" / "huang.html").write_text(template.replace("__DATA__", json.dumps(results, separators=(",", ":"))),
+    template = (ROOT / "report" / "template.html").read_text(encoding="utf-8")
+    (ROOT / "report" / "index.html").write_text(template.replace("__DATA__", json.dumps(results, separators=(",", ":"))),
                                                 encoding="utf-8", newline="\n")
     for r in results:
         print(f"{r['key']}: {r['reading']}; total {r['total_move'] * 100:+.1f}%, to 50%/90%: "

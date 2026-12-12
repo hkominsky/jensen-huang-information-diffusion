@@ -165,3 +165,13 @@ What it shows, for these events only: when the news was a surprise, most of the 
 five minutes, in pre-market or after-hours trading as readily as in the regular session. The
 official timestamps (EDGAR acceptance) ran a few minutes behind the price, the same weakness the
 filing study found. Volume is not reported: Yahoo gives none outside 09:30 to 16:00.
+
+2026-12-12, housekeeping, after the outcome. No reading is changed.
+
+- At Hugh's choice this case study is now the whole project. The broader study of 8-K filings it
+  sat beside ("the filing study" above) was removed from the repo and is in the git history.
+- The charts moved to `report/index.html`.
+- Minute bars for NVDA, SPY, QQQ, SMH and AMD keep being stored twice a week (`case/capture.py`),
+  so a later turn in the story can be added. A new event goes into this record with its
+  timestamp and source before its prices are read, and into `case/events.json`.
+
