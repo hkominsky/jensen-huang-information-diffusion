@@ -135,3 +135,24 @@ Four, fixed now:
   original stocks only 4 of 88 stored 8-Ks fall in market hours, which is why the universe is wide.
 - Yahoo's 60 trading day limit is from the earlier study. The EDGAR dissemination lag and the SEC's
   request limits are from memory and unverified.
+
+## Amendments
+2026-12-11, before any filing was downloaded and before any return or volume statistic was computed:
+
+- Hugh accepted the defaults listed under Assumptions as they stand, and confirmed 8-K filings only
+  for this study. News articles and press releases are left for a later study with its own record.
+- The window. The first full download ran on 2026-12-11 after the close. Yahoo served 60 trading
+  days, 2026-09-18 to 2026-12-11. One of them, 2026-11-27, was a half day, so the window holds 59
+  full trading days, not 60. The hold-back keeps its 15 full trading days (2026-11-19 to
+  2026-12-11) and the explored period is the 44 before it (2026-09-18 to 2026-11-18). The sample
+  minimums in pass mark 5 are unchanged.
+- The universe is the stock holdings of the SPDR S&P 500 ETF as published for 2026-12-10: 503
+  tickers. Wikipedia's list refused the download. Three companies have two share classes in the
+  list; each class is kept and gets its own copy of the company's filings.
+- The non-event pool also leaves out days next to an 8-K/A, and a filing dated on a non-trading day
+  blocks the trading day on each side of it. Half days are never in the pool, and a filing on a
+  half day is not an event.
+- An 8-K with items from more than one group in variant 2 goes to the first group it matches, in
+  the order the groups are listed there.
+- Storage is a single SQLite file in place of PostgreSQL, so no database server has to be running.
+- The extension starts on 2026-12-14, the first trading day after the window.
