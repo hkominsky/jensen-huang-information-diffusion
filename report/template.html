@@ -112,7 +112,8 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
 
 @media (max-width: 760px) {
   h1 { font-size: 27px; }
-  .cols { display: none; }
+  .cols, .cols.g { grid-template-columns: 1fr 76px 76px; white-space: normal; font-size: 11.5px; line-height: 1.25; }
+  .cols .ticks, .cols.g > span:last-child { display: none; }
   .row { grid-template-columns: 1fr 76px 76px; row-gap: 6px; }
   .row .what { grid-column: 1 / -1; }
   .row .name { white-space: normal; }
@@ -121,7 +122,8 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
   .row.g { grid-template-columns: 1fr 70px 70px; }
   .row.g .lag { display: none; }
   .bars { grid-template-columns: 1fr 1fr; row-gap: 4px; }
-  .bars.head { display: none; }
+  .bars.head { white-space: normal; font-size: 11.5px; }
+  .sheet { padding: 10px 8px 4px; }
 }
 </style>
 </head>
@@ -199,6 +201,9 @@ function spark(e) {
   return svg;
 }
 
+// phones get charts drawn at their own size, so the axis text stays readable
+const PHONE = window.matchMedia("(max-width: 760px)"), narrow = () => PHONE.matches;
+
 function board() {
   const box = document.getElementById("board");
   for (const old of box.querySelectorAll(".row")) old.remove();
@@ -214,7 +219,7 @@ function board() {
 
 function chart(e) {
   const c = CTX[e.key], path = e.path_pct, n = path.length;
-  const W = 1000, H = 330, L = 46, R = 16, T = 22, B = 30;
+  const W = narrow() ? 350 : 1000, H = narrow() ? 280 : 330, L = narrow() ? 38 : 46, R = 16, T = 22, B = 30;
   let [lo, hi] = extent(path);
   const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
   const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
@@ -225,7 +230,7 @@ function chart(e) {
     svg.append(el("line", {x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: Math.abs(p) < 1e-9 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
     svg.append(el("text", {x: L - 6, y: y(p) + 4, "text-anchor": "end"}, `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%`));
   }
-  for (let i = 0; i < n; i += 30) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, hhmm(e, i)));
+  for (let i = 0; i < n; i += narrow() ? 60 : 30) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, hhmm(e, i)));
   const mark = (i, label) => { svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 4"}));
     svg.append(el("text", {x: x(i) + 5, y: H - B - 6}, label)); };
   e.clock.forEach((stamp, i) => { if (i === 0 || i === BEFORE) return; const t = stamp.slice(6);
@@ -324,7 +329,7 @@ function groupChart(e) {
   const series = [{name: "NVDA", color: "var(--series-1)", path: e.source.path_pct, width: 2.5},
     ...(group ? [{name: `${group}, average`, color, path: e.groups[group].path_pct, width: 2.5}, ...members]
       : GROUP_NAMES.map((g, i) => ({name: g, color: GROUP_COLORS[i], path: e.groups[g].path_pct, width: 1.75})))];
-  const n = e.clock.length, W = 1000, H = 360, L = 46, R = group ? 52 : 16, T = 22, B = 30;
+  const n = e.clock.length, W = narrow() ? 350 : 1000, H = narrow() ? 300 : 360, L = narrow() ? 38 : 46, R = group ? (narrow() ? 40 : 52) : 16, T = 22, B = 30;
   let [lo, hi] = extent(series.flatMap((k) => k.path));
   const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
   const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
@@ -335,7 +340,7 @@ function groupChart(e) {
     svg.append(el("line", {x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: Math.abs(p) < 1e-9 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
     svg.append(el("text", {x: L - 6, y: y(p) + 4, "text-anchor": "end"}, `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%`));
   }
-  for (let i = 0; i < n; i += 30 / barMin()) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, e.clock[i].slice(6)));
+  for (let i = 0; i < n; i += (narrow() ? 60 : 30) / barMin()) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, e.clock[i].slice(6)));
   const mark = (i, label) => { svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 4"}));
     svg.append(el("text", {x: x(i) + 5, y: H - B - 6}, label)); };
   e.clock.forEach((stamp, i) => { if (i === 0 || i === lead()) return; const t = stamp.slice(6);
@@ -433,6 +438,7 @@ function overall() {
     box.append(row); });
 }
 overall();
+PHONE.addEventListener("change", () => { detail(); spread(); });
 function spreadFindings() {
   const box = document.getElementById("findings"), set = SET(), soon = set.soon_minutes;
   for (const old of box.querySelectorAll(".spreads")) old.remove();
