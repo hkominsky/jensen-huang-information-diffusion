@@ -175,3 +175,22 @@ filing study found. Volume is not reported: Yahoo gives none outside 09:30 to 16
   so a later turn in the story can be added. A new event goes into this record with its
   timestamp and source before its prices are read, and into `case/events.json`.
 
+2026-12-12, engineering changes after a code review. No reading is changed: the measurement was
+rerun on the same stored bars and every figure in `results/case-huang.json` is identical to the
+outcome above.
+
+- Renamed, to say what the code does: the package `case` is now `event_reaction`, and
+  `case/huang.py` is `event_reaction/measure.py`. Paths in the entries above are as they were
+  when written.
+- Correction to the wording of the rule, not to the code. "The hour before t0" has always been
+  measured from the close of the window's first minute to the close of the last minute before
+  minute 0, which is 59 minutes, not 60. The code is left as it ran.
+- Volume is no longer computed or stored. It was never reported (Yahoo gives none outside 09:30
+  to 16:00) and the chart for it was never drawn.
+- Each event in the results now carries an `input` entry: a SHA-256 of the minute prices it was
+  measured on and the number of stored bars in its window.
+- A half-day is now read from the bars (a day whose last SPY bar starts before 17:00) and its
+  trading clock ends at 17:00 in place of 20:00. Among the stored days that is 2026-11-27. No
+  window of the eight events touches it. A later event near a half-day will be counted on the
+  shorter clock.
+- An event with no clear move now stores its speed fields as empty rather than leaving them out.
