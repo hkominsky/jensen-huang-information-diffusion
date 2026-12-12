@@ -12,7 +12,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from huang_diffusion.settings import CONTEXT_PATH, REPORT_PATH, RESULTS_PATH, SPILLOVER_PATH, TEMPLATE_PATH
+from huang_diffusion.settings import (
+    CONTEXT_PATH,
+    MINUTE_PATH,
+    REPORT_PATH,
+    RESULTS_PATH,
+    SPILLOVER_PATH,
+    TEMPLATE_PATH,
+)
 
 PLACEHOLDER = "__DATA__"
 CONTEXT_PLACEHOLDER = "__CONTEXT__"
@@ -30,12 +37,24 @@ def render(results: list[dict[str, Any]], context: dict[str, Any], spillover: di
     return page
 
 
+def inputs() -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    """What the page shows: the measurements, their context and the spread to other companies.
+
+    When ``results/case-huang-minute.json`` exists, the measurements and context come from it:
+    the same measurements read from 1-minute bars that reach all eight events. The readings
+    fixed in advance stay in ``results/case-huang.json``.
+    """
+    spillover = json.loads(SPILLOVER_PATH.read_text(encoding="utf-8"))
+    if MINUTE_PATH.exists():
+        minute = json.loads(MINUTE_PATH.read_text(encoding="utf-8"))
+        return minute["events"], minute["context"] | {"price_source": minute["source"]}, spillover
+    results, context = (json.loads(path.read_text(encoding="utf-8")) for path in (RESULTS_PATH, CONTEXT_PATH))
+    return results, context, spillover
+
+
 def build() -> None:
-    """Rebuild ``report/index.html`` from the three result files."""
-    results, context, spillover = (
-        json.loads(path.read_text(encoding="utf-8")) for path in (RESULTS_PATH, CONTEXT_PATH, SPILLOVER_PATH)
-    )
-    page = render(results, context, spillover, TEMPLATE_PATH.read_text(encoding="utf-8"))
+    """Rebuild ``report/index.html`` from the result files."""
+    page = render(*inputs(), TEMPLATE_PATH.read_text(encoding="utf-8"))
     REPORT_PATH.write_text(page, encoding="utf-8", newline="\n")
 
 

@@ -99,12 +99,6 @@ th:first-child, td:first-child { width: 38%; }
 .row.member .spark { height: 26px; }
 .row.member.thin { opacity: 0.5; }
 #spread .board { margin-top: 0; }
-.switch { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
-.switch button { font: 600 13px var(--body); color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); padding: 6px 12px; cursor: pointer; }
-.switch button:first-child { border-radius: 6px 0 0 6px; }
-.switch button:nth-child(2) { border-radius: 0 6px 6px 0; border-left: 0; margin-right: 12px; }
-.switch button[aria-pressed="true"] { color: var(--text-primary); background: var(--pick); border-color: var(--series-1); }
-.switch button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .grouphead { margin-top: 28px; }
 .grouphead h3 { font: 600 20px/1.2 var(--display); margin: 0; }
 .bars { display: grid; grid-template-columns: 250px minmax(120px, 1fr) 180px; column-gap: 18px; align-items: center; padding: 9px 0; border-top: 1px solid var(--grid); }
@@ -141,7 +135,7 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
     <div class="cols">
       <span>Event</span>
       <span class="ticks"><span></span><span>News Public</span><span>4 Hours After</span></span>
-      <span class="r">Sharpest 5 Minutes</span>
+      <span class="r" id="headcol">Sharpest 5 Minutes</span>
       <span class="r">Four Hours</span>
     </div>
   </div>
@@ -160,11 +154,12 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
   <section class="extra">
     <h2>What it shows</h2>
     <div class="findings" id="findings">
-      <p><strong>Surprises were priced in one to five minutes.</strong> The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</p>
+      <p><strong>Surprises were priced in one to five minutes.</strong> <span id="surprise">The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</span></p>
       <p><strong>Two of the four SEC filing times ran behind the price.</strong> The resignation and the reinstatement moved three to four minutes before the filing. The other two filings moved on time.</p>
       <p><strong>A fast move was not always the final one.</strong> After the resignation the price fell about 5% by the open and recovered it within ten minutes.</p>
     </div>
   </section>
+  <p class="quiet small" id="prices" style="margin-top:28px"></p>
 </main>
 </div>
 <script>
@@ -186,8 +181,10 @@ const hhmm = (e, i) => e.clock[i].slice(6);
 function niceStep(range) { for (const s of [0.5, 1, 2, 5, 10, 20]) if (range / s <= 6) return s; return 50; }
 function extent(path) { const vals = path.filter((p) => p !== null); return [Math.min(0, ...vals), Math.max(0, ...vals)]; }
 
+const big = (c) => missing(c.minute) ? c.sharpest : c.minute;  // the headline: the biggest minute where it is measured
+if (!missing(CONTEXT.events[0].minute)) document.getElementById("headcol").textContent = "Biggest Minute";
 let picked = DATA.find((e) => `#${e.key}` === location.hash)
-  || DATA.reduce((a, b) => Math.abs((b.sharpest || {}).move || 0) > Math.abs((a.sharpest || {}).move || 0) ? b : a);
+  || DATA.reduce((a, b) => Math.abs(big(CTX[b.key]) || 0) > Math.abs(big(CTX[a.key]) || 0) ? b : a);
 
 function spark(e) {
   const W = 300, H = 40, path = e.path_pct, n = path.length, [lo, hi] = extent(path);
@@ -209,7 +206,7 @@ function board() {
     const c = CTX[e.key], row = html("button", "row");
     row.type = "button"; row.setAttribute("aria-pressed", String(e === picked));
     const what = html("span", "what"); what.append(html("span", "name", e.title), html("span", "quiet small", when(e.t0)));
-    row.append(what, spark(e), html("span", "figure r", pct(c.sharpest)), html("span", "figure r", pct(c.four_hour)));
+    row.append(what, spark(e), html("span", "figure r", pct(big(c))), html("span", "figure r", pct(c.four_hour)));
     row.addEventListener("click", () => { picked = e; history.replaceState(null, "", `#${e.key}`); board(); detail(); spread(); });
     box.append(row);
   }
@@ -269,15 +266,17 @@ function detail() {
   box.append(html("h2", "", e.title));
   box.append(html("p", "quiet", `${when(e.t0)} New York time. ${e.source}.`));
   const against = (v) => missing(v) ? "" : v === 0 ? "Larger than every ordinary window" : `As large in ${share(v).toLowerCase()} of ordinary windows`;
-  const b = e.sharpest, started = !b ? "" : e.market_shut_at_t0 && b.starts === 0 ? "the gap when trading reopened"
+  const b = e.sharpest, started = !b ? "" : e.market_shut_at_t0 && b.starts <= 0 && b.starts > -SPAN ? "across the gap when trading reopened"
     : `from ${hhmm(e, b.position)}, ${b.starts < 0 ? `${-b.starts} min before the news time` : b.starts === 0 ? "the minute of the news" : `${b.starts} min after the news time`}`;
   const facts = html("div", "facts");
-  for (const [num, what, note, extra] of [
-    [pct(c.sharpest), "Sharpest 5 minutes", started, against(c.sharpest_larger_share)],
+  for (const [num, what, note, extra, also] of [
+    missing(c.minute) ? [pct(c.sharpest), "Sharpest 5 minutes", started, against(c.sharpest_larger_share)]
+      : [pct(c.minute), "Biggest minute", e.market_shut_at_t0 && c.minute_starts === 0 ? "the gap when trading reopened" : `at ${hhmm(e, c.minute_position)}, ${c.minute_starts < 0 ? `${-c.minute_starts} min before the news time` : c.minute_starts === 0 ? "the minute of the news" : `${c.minute_starts} min after the news time`}`,
+        against(c.minute_larger_share), `Sharpest 5 minutes: ${pct(c.sharpest)}`],
     [pct(c.half_hour), "First 30 minutes", "", against(c.half_hour_larger_share)],
     [pct(c.four_hour), "Four hours", c.closed_hours_skipped > 0 ? `skips ${Math.round(c.closed_hours_skipped)} hours when trading was shut` : "", against(c.four_hour_larger_share)]]) {
     const f = html("div", "fact"); f.append(html("span", "figure", num), html("span", "what", what));
-    for (const line of [note, extra]) if (line) f.append(html("span", "quiet small", line), document.createElement("br"));
+    for (const line of [note, extra, also]) if (line) f.append(html("span", "quiet small", line), document.createElement("br"));
     facts.append(f);
   }
   box.append(facts);
@@ -295,7 +294,7 @@ function table(target, heads, rows) {
 
 // How the move reached other companies: 5-minute bars, plain returns, one row per group.
 const GROUP_NAMES = Object.keys(SPILL.groups), GROUP_COLORS = GROUP_NAMES.map((_, i) => `var(--group-${i + 1})`);
-let fine = Boolean(SPILL.minute);  // 1-minute bars where they are stored, else the 5-minute bars of the rule
+const fine = Boolean(SPILL.minute);  // 1-minute bars where they are stored, else the 5-minute bars of the rule
 const SET = () => fine && SPILL.minute ? SPILL.minute : SPILL;
 const barMin = () => SET().bar_minutes || 5, lead = () => SET().lead_bars || 12;
 const same = () => barMin() === 1 ? "minute" : "5 minutes";
@@ -374,14 +373,6 @@ function groupChart(e) {
 
 function spread() {
   const box = document.getElementById("spread"), e = SET().events.find((k) => k.key === picked.key); box.replaceChildren();
-  if (SPILL.minute) {
-    const bar = html("div", "switch");
-    for (const [on, label, from] of [[true, "1-Minute Bars", SPILL.minute.source], [false, "5-Minute Bars", SPILL.source]]) {
-      const b = html("button", "", label); b.type = "button"; b.title = from; b.setAttribute("aria-pressed", String(fine === on));
-      b.addEventListener("click", () => { fine = on; spread(); overall(); }); bar.append(b); }
-    bar.append(html("span", "quiet small", fine ? "Polygon.io. Added later, for a closer look." : "Yahoo Finance. The bars the rule was fixed on."));
-    box.append(bar);
-  }
   if (!e) { box.append(html("p", "quiet", `Measured only for the ${SPILL.events.length} events where NVDA's own move stood out. Pick one of those to see it.`)); return; }
   const clear = GROUP_NAMES.filter((g) => e.groups[g].clear);
   const top = GROUP_NAMES.reduce((a, g) => Math.abs(e.groups[g].soon) > Math.abs(e.groups[a].soon) ? g : a);
@@ -442,19 +433,20 @@ function overall() {
     box.append(row); });
 }
 overall();
-const moved = SPILL.events.filter((e) => GROUP_NAMES.some((g) => e.groups[g].clear));
-for (const [lead, text] of [
-  [`Other companies moved clearly in ${moved.length} of the ${SPILL.events.length} big events.`, moved.map((e) => { const lags = GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag), late = Math.max(...lags);
-    return `${e.title}: ${lags.length} of ${GROUP_NAMES.length} groups, ${late <= 0 ? "in the same 5 minutes" : late <= 5 ? "within 5 minutes" : `up to ${late} minutes later`}.`; }).join(" ")],
-  ["Closer companies matched more of the move.", `Share of NVDA's ${SPILL.soon_minutes}-minute move matched: ${GROUP_NAMES.map((g) => `${g[0].toLowerCase() === g[0] || g.startsWith("AI") ? g : g[0].toLowerCase() + g.slice(1)} ${whole(SPILL.overall[g].pass_through)}`).join(", ")}.`]]) {
-  const p = document.createElement("p"); p.append(html("strong", "", lead), document.createTextNode(text)); document.getElementById("findings").append(p); }
-
-if (SPILL.minute) {
-  const e = SPILL.minute.events.find((k) => k.key === "reinstatement"), lags = e ? GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag) : [];
-  if (lags.length) { const p = document.createElement("p");
-    p.append(html("strong", "", "At one minute, a short delay shows."), document.createTextNode(`On the reinstatement, ${lags.length} groups followed NVDA by ${Math.min(...lags)} to ${Math.max(...lags)} minutes. The 5-minute bars had hidden this.`));
-    document.getElementById("findings").append(p); }
+function spreadFindings() {
+  const box = document.getElementById("findings"), set = SET(), soon = set.soon_minutes;
+  for (const old of box.querySelectorAll(".spreads")) old.remove();
+  const moved = set.events.filter((e) => GROUP_NAMES.some((g) => e.groups[g].clear));
+  const lower = (g) => g.startsWith("AI") ? g : g[0].toLowerCase() + g.slice(1);
+  for (const [lead, text] of [
+    [`Other companies moved clearly in ${moved.length} of the ${set.events.length} big events.`, moved.map((e) => { const lags = GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag), late = Math.max(...lags);
+      return `${e.title}: ${lags.length} of ${GROUP_NAMES.length} groups, ${late <= 0 ? `in the same ${same()}` : `up to ${late} minutes later`}.`; }).join(" ")],
+    ["Closer companies matched more of the move.", `Share of NVDA's ${soon}-minute move matched: ${GROUP_NAMES.map((g) => `${lower(g)} ${whole(set.overall[g].pass_through)}`).join(", ")}.`]]) {
+    const p = html("p", "spreads"); p.append(html("strong", "", lead), document.createTextNode(text)); box.append(p); }
 }
+spreadFindings();
+if (CONTEXT.price_source) document.getElementById("prices").textContent = `Prices: ${CONTEXT.price_source}, with pre-market and after-hours trading.`;
+{ const c = CTX.reinstatement; if (c && !missing(c.minute)) document.getElementById("surprise").textContent = `The reinstatement moved ${pct(c.minute).slice(1)} in a single minute and ${pct(c.sharpest).slice(1)} within five.`; }
 board();
 detail();
 spread();
