@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "information-diffusion-model"
-version = "0.2.0"
+version = "0.3.0"
 description = "How fast did one stock's price move on each piece of a news story?"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,13 +14,32 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["mypy>=1.11", "pandas-stubs>=2.2", "pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 include = ["event_reaction*"]
+
+[tool.setuptools.package-data]
+event_reaction = ["events.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+# E/W: style, F: errors, I: import order, B: likely bugs, UP: outdated syntax,
+# SIM: needless complexity, PT: pytest style, RUF: ruff's own checks.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "PT", "RUF"]
+
+[tool.mypy]
+files = ["event_reaction"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_return_any = true
+
+[[tool.mypy.overrides]]
+module = ["yfinance"]
+ignore_missing_imports = true
