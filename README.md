@@ -105,7 +105,7 @@ python -m venv .venv
 |---|---|
 | `python -m huang_diffusion.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH, AMD and the 29 tickers of the spillover study. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
 | `python -m huang_diffusion.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
-| `python -m huang_diffusion.context` | Measure the ordinary windows and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.context` | Measure the ordinary windows and rebuild the chart page (needs the stored prices). With Polygon bars stored, also writes the 1-minute measurements the page shows |
 | `python -m huang_diffusion.polygon` | Store Polygon.io 1-minute bars for the 34 tickers (needs a free key in `data/polygon_key.txt`) |
 | `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.report` | Rebuild the chart page from the three result files alone |

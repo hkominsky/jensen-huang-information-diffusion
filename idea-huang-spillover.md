@@ -160,3 +160,7 @@ This was looked at after the 5-minute results were known, so it is a description
 price that has not traded in a minute is carried forward, which can itself look like a short delay
 in pre-market trading.
 
+2026-12-12, the chart page shows 1 minute only. No reading is changed. The switch between the two
+bar sizes was taken off the page at Hugh's request. The 5-minute results, on which the rule and
+its outcome above rest, stay in `results/spillover.json` beside the 1-minute ones.
+

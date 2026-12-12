@@ -285,3 +285,34 @@ same day by mistake, was removed with its record, code, results and page.
 advance and the four-hour moves against other comparisons are no longer shown on
 `report/index.html`. They are in the outcome table above, in `results/case-huang.json` and in
 `results/context.json`.
+
+2026-12-12, the chart page reads every event at 1 minute. No reading is changed. Yahoo's 1-minute
+bars began on 2026-11-12, so the first two events (and the start of the third) had been read from
+5-minute bars, and their "sharpest five minutes" was a single bar. Polygon.io's 1-minute bars
+reach all eight events. `python -m huang_diffusion.context` now also writes
+`results/case-huang-minute.json`: the same measurements and the same ordinary-window comparison,
+taken from those bars (1,271 ordinary windows from 2026-11-06). The chart page shows these. The
+readings fixed in advance, and the figures above, stay in `results/case-huang.json` and
+`results/context.json`.
+
+What differs from the published figures:
+
+| Event | Sharpest five minutes, published | From 1-minute bars |
+|---|---|---|
+| Affair confirmed (reopening) | -5.3% | -6.2% |
+| Report of the ouster | -4.1% | -5.7% |
+
+The other six events agree within 0.1 percentage point on the sharpest five minutes and the
+four-hour move, and every reading fixed in advance comes out the same from these bars. The
+reopening figure is larger because Polygon has NVDA trades up to 19:59 on the Friday, where Yahoo
+had none after 18:55. In the ouster window one NVDA minute is flagged as a print that jumped and
+came back, in thin after-hours trading, so its -5.7% is less sure than the rest.
+
+2026-12-12, the biggest single minute. An addition; no reading is changed. With 1-minute bars for
+every event, the chart page's headline figure is now the largest one-minute move in each window,
+set against the largest one-minute move in each ordinary window, with the sharpest five minutes
+kept beneath it. Both are in `results/case-huang-minute.json`. Like the sharpest five minutes it
+was chosen after the outcome and is a description. One minute is easier for a single bad print to
+create than five: the ouster report's -5.5% is the minute flagged above, and the late-filing
+notice's largest minute (+1.5%) came over three hours after the filing.
+
