@@ -148,12 +148,10 @@ steadier speed measure, on days nobody has looked at. Everything else is support
 
 ### A. Protect what exists (now)
 
-1. **Back up the database.** `data/idm.sqlite` is the only copy of bars Yahoo no longer serves
-   after 60 trading days, and it sits in one file on one disk. Add a weekly copy (SQLite's own
-   backup, not a file copy of a live database) to the scheduled script. Hugh picks where: needs
-   about 1 to 3 GB somewhere other than this disk.
-2. **Give the repo a remote.** The run-once locks and results are in git but only on this machine.
-   Hugh creates an empty private GitHub repo; the push works from here.
+1. Decided by Hugh on 2026-12-12: no backup of the database. If the file is lost, the bars
+   Yahoo has stopped serving are gone and a study on those days cannot be rerun.
+2. Done 2026-12-12: the repo is on GitHub at `hkominsky/information-diffusion-model` (public).
+   The run-once locks and results are pushed with it.
 3. **Make a failed download visible.** The scheduled task logs to a file nobody reads. Have the
    script leave a warning file on the Desktop when the newest stored bar is more than 10 days old
    or a run fails, and remove it when a run succeeds.
@@ -209,14 +207,11 @@ after step 5 so study 1's extension is not read early.
 10. **Before the run:** data-auditor on the new tables, sceptic on the new code with synthetic
     bars, as in study 1. Then one run, the write-up, and the portfolio page.
 
-### D. One decision that would change the plan
+### D. Decided: free data only
 
-**Free data only?** A paid intraday history (several vendors sell years of 1-minute bars with
-extended hours) would give thousands of events at once, with an explored period and a hold-back
-each large enough to pass or fail, and would end the dependence on Yahoo's 60-day limit. It is
-the single largest improvement available and it is outside the plan because the record says free
-data only. If Hugh lifts that limit, steps 7 and 8 shrink to a vendor check and study 2 can run
-in weeks rather than months. Prices and terms not checked.
+Hugh confirmed on 2026-12-12 that the study stays on free data. A paid intraday history (years of
+1-minute bars with extended hours) would have given thousands of events at once. Without it,
+study 2 collects its sample as the days pass, through steps 7 and 8, and takes months.
 
 ## 10. Considered and left out
 
@@ -233,6 +228,7 @@ in weeks rather than months. Prices and terms not checked.
 | Reading the filing text to score good or bad news | Adds choices to tune with a sample still in the hundreds. Signed returns in step 9 do the same job without it. Revisit when there are thousands of events. |
 | Testing a trading rule on the reaction | The record is a measurement. |
 | Rebuilding the web app, database server or dashboard of the first build | One static page (step 4) shows everything there is. More only when there is a result to show. |
-| A second price source to cross-check Yahoo | None is free at 5 minutes for 1,500 stocks. Comes with section D if paid data is allowed. |
+| A second price source to cross-check Yahoo | None is free at 5 minutes for 1,500 stocks. |
+| Paid intraday history | Free data only, confirmed 2026-12-12. See section D. |
 | Fixing the old repo's README | Still worth doing, but it does not improve this study. Left in section 8. |
 
