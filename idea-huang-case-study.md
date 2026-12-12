@@ -65,7 +65,7 @@ There is no overall statistical test. Three events cannot support one, and the w
 
 ## What would falsify it
 An event that is not fast, or is early, is reported as that. The timestamp, the window and the
-thresholds are not changed afterwards to make it read differently.
+thresholds are not changed afterward to make it read differently.
 
 ## Variants allowed
 Three, fixed now:
@@ -194,3 +194,94 @@ outcome above.
   window of the eight events touches it. A later event near a half-day will be counted on the
   shorter clock.
 - An event with no clear move now stores its speed fields as empty rather than leaving them out.
+
+2026-12-12, additions and corrections after a review of the method. No reading is changed:
+`results/case-huang.json` is identical, and the measurement was rerun to check it.
+
+Notes on the readings above, from the stored bars:
+
+- Four windows run across closed hours, and the minutes in the outcome table are trading minutes.
+  The late-filing notice's window ends on Monday 04:44, so "half done at 224 min" is Monday 04:28,
+  after a weekend. The quarterly report's half (221 min) is 04:19 the next morning. The ouster
+  report's window ends at 05:39 the next morning.
+- "Hour before, 0%" on the weekend event is no data, not no move: no NVDA bar is stored after
+  18:55 on Friday 2026-11-06. On 27 of the 60 stored days the 5-minute bars end at 18:55.
+- "The official timestamps ran a few minutes behind the price" holds for the two filings that
+  carried a press release (resignation, reinstatement). On the late-filing notice (16:45:13) the
+  fall began in the 16:45 bar, and on the quarterly report (16:39:34) the move came in the 16:40
+  bar. Two of the four filing times were right to the minute.
+- "Moved early" only catches a move in the same direction as the four-hour move. Before the
+  resignation the price moved 2% the other way in the hour before and reads "not early".
+- The README said the weekend news was "fully in the price at Monday's first pre-market trade".
+  That was wrong and is corrected: the first trade was 181.00 against 188.08 on Friday (-3.8%),
+  and the four-hour fall was 6.0% before the market is taken out.
+- Two of the sharpest-five-minutes figures describe something other than the news. The
+  resignation's is the rebound at the 09:30 open. The quarterly report's starts at the bottom of
+  a one-minute dip (132.85, 128.89, 134.49 on consecutive closes).
+- No split or dividend falls inside a window. NVDA went ex-dividend on 2026-12-02 ($0.25) and no
+  window crosses that morning. The 5-minute close equals the last 1-minute close in every bar
+  where both are stored.
+- Yahoo's after-hours bars hold wrong prices: 12 SPY closes between 16:00 and 17:15, on 8 of the
+  21 days with 1-minute bars, sit 1% to 7% from the minutes on both sides (689.14 between 739.68
+  and 739.80 on 2026-11-16 at 16:58). The download's checks do not catch them. None is inside an
+  event window. Stored bars are left as they are.
+
+Added, as descriptions and not readings (`huang_diffusion/context.py`, `results/context.json`,
+table at the foot of the chart page):
+
+- Ordinary windows. The four-hour move, the sharpest five minutes and the first 30 minutes,
+  measured the same way on every window from 2026-11-12 to 2026-12-11 that holds no minute of an
+  event window, starting 15 minutes apart: 1,086 windows, 55 of which fit end to end. Prices that
+  jump more than 1% and come back within a minute are replaced by the minute before (12 SPY, 3
+  NVDA). Median four-hour move 1.1% (95th percentile 4.2%); sharpest five minutes 1.2% (2.7%);
+  first 30 minutes 0.3% (1.4%). 55% of ordinary windows clear the 1% floor, so the floor does not
+  separate a move from noise in these weeks.
+- Share of ordinary windows with a move at least as large as the event's:
+
+| Event | Four hours | Sharpest 5 minutes | First 30 minutes |
+|---|---|---|---|
+| Affair confirmed (weekend) | none | none | none |
+| Report of the ouster | 55% | 2% | 3% |
+| Resignation announced | 3% | none | 1% |
+| Reinstated | under 1% | none | none |
+| Senate hearing | 97% | 44% | 31% |
+| Report of the late filing | 17% | 12% | 2% |
+| Late-filing notice | 23% | 22% | 14% |
+| Quarterly report filed | 54% | 3% | 7% |
+
+- Two other comparisons for the four-hour move. With NVDA's own 4.99% weight taken out of SPY
+  (State Street holdings, 2026-12-11) every move is about 5% larger. With SPY's move multiplied
+  by 2.0 (the slope of NVDA's 5-minute returns on SPY's, regular session, outside the event
+  windows) the signs are the same and the sizes shift by up to a point: late-filing report -1.6%
+  in place of -2.6%, quarterly report +1.8% in place of +1.0%.
+- Limits of the comparison: 20 trading days, from the same weeks as the story and so more
+  volatile than usual for NVDA; windows overlap; the first two events are on 5-minute bars and the
+  ordinary windows on 1-minute bars. The ordinary windows stop at 2026-12-11 so later downloads
+  do not change them.
+
+Not done: a second clock from better timestamps (the press release's own time, the article's
+published time in the page source, the time encoded in a post's ID), a shorter window fixed in
+advance for later events, and a test that picks the first abnormal minute from the prices. Each
+would be a new addition with its own entry here.
+
+2026-12-12, chart page redrawn. No reading is changed and neither result file is touched. The
+page now opens with the eight events on one clock, each with its path, sharpest five minutes
+and four-hour move; picking one shows its chart. The
+readings fixed in advance and the other comparisons are two tables at the foot, followed by
+three one-line findings taken from the outcome above.
+The switch to the SMH comparison is gone from the charts; its four-hour figures are in the
+second table.
+
+2026-12-12, more tickers stored. No reading is changed. The download now also stores minute bars
+for the 29 companies and sector funds of the spillover study (`idea-huang-spillover.md`). The
+measurement here still reads only NVDA, SPY, SMH and AMD.
+
+2026-12-12, one page. No reading is changed. The spread to other companies and sectors is now
+part of `report/index.html`, under each event's chart, and its two findings are added to "What
+it shows". A separate study of earnings announcements across about 1,500 companies, built the
+same day by mistake, was removed with its record, code, results and page.
+
+2026-12-12, two tables taken off the chart page. No reading is changed. The readings fixed in
+advance and the four-hour moves against other comparisons are no longer shown on
+`report/index.html`. They are in the outcome table above, in `results/case-huang.json` and in
+`results/context.json`.

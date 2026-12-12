@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jensen-huang-information-diffusion"
-version = "0.3.0"
+version = "0.5.0"
 description = "How fast did one stock's price move on each piece of a news story?"
 requires-python = ">=3.11"
 dependencies = [

@@ -15,19 +15,54 @@ after, including pre-market and after-hours trading, with the overall market tak
 - **On the surprises, most of the move took one to five minutes.** On the reinstatement the price
   went from 136.0 to 149.7 in a single pre-market minute (08:55 on 2026-11-23) and reached 160.0
   four minutes later. The report of the late filing took about three minutes. News that broke
-  over a weekend was fully in the price at Monday's first pre-market trade.
+  over a weekend showed as a gap when trading reopened: Monday's first pre-market trade was 3.8%
+  below Friday's last, about two-thirds of the fall measured four hours later.
 - **The price moved before the official timestamps.** The reinstatement jump began about three
   minutes before the filing reached the SEC, and the fall on the resignation about four minutes
-  before. The announcement was public before the filing was.
+  before. The announcement was public before the filing was. The other two filings were on time:
+  on the late-filing notice and on the quarterly report the price moved in the minute the filing
+  was accepted or the one after.
 - **A fast move is not a final one.** After the resignation the price fell about 5% by the open,
   then recovered all of it within 45 minutes.
 - **The readings fixed in advance all came out "not fast" or "no clear move".** The timestamps
   chosen before looking were a few minutes late, and the measure (the share of the four-hour move
   done by each minute) breaks down when a move reverses. They are reported as they came out. The
-  "sharpest five minutes" on each chart was added after seeing the results and is labelled so.
+  "sharpest five minutes" on each chart was added after seeing the results and is labeled so.
+
+- **Against an ordinary window, five of the eight stand out.** Added after the results were seen:
+  the same measurements on about a thousand windows from the same weeks that hold none of the
+  events. An ordinary window moves 1.1% over four hours and 1.2% in its sharpest five minutes, so
+  the 1% floor set in advance sits inside normal noise. The confirmed affair, the ouster report,
+  the resignation and the reinstatement are far outside that range. So is the first half hour
+  after the report of the late filing (2.4%, matched by 2% of ordinary windows). The late-filing
+  notice and the quarterly report are not unusual in size; what marks them is that the move
+  starts in the minute of the filing. The Senate hearing looks like any other morning. The chart
+  page shows the comparison beside each event.
 
 Eight events describe themselves and nothing more. This says nothing about how fast prices absorb
 news in general.
+
+## How the news spread to other companies and sectors
+
+The information diffusion idea, applied to this story: did NVDA's move reach linked companies
+first and unrelated sectors later? `huang_diffusion/spillover.py` follows five groups through the
+five big moments in 5-minute steps: chip designers, chip makers and equipment, AI hardware
+partners, big customers, and ten sector funds for the rest of the market.
+
+- **Only the reinstatement clearly reached every related group, and it did so in the same five
+  minutes.** NVDA rose 17.2% in that bar; the related groups rose 2.2% to 6.7% in the same bar.
+- **One event shows a delay.** On the report of the ouster, chip makers and hardware partners
+  followed NVDA about 20 minutes later, in after-hours trading.
+- **Closer companies matched more of the move, roughly.** Hardware partners matched 44% of NVDA's
+  30-minute move across the five events, chip makers 30%, chip designers 25%, big customers 8%.
+  Other sectors did not move.
+- **At one minute a short delay shows.** A later look with Polygon.io's 1-minute bars found the
+  related groups 2 to 6 minutes behind NVDA on the reinstatement, which 5-minute bars had hidden.
+- **The reading fixed in advance came out "no group reached"**: no group responded clearly in
+  three of the five events.
+
+It is the lower half of the same chart page, `report/index.html`. The rule and the outcome are in
+`idea-huang-spillover.md`; `python -m huang_diffusion.spillover` reruns it from the stored bars.
 
 ## The record
 
@@ -42,7 +77,9 @@ price was read, with the outcome and later changes as dated amendments.
 | `idea-huang-case-study.md` | The rule, the event times and the outcome |
 | `huang_diffusion/events.json` | The events and their timestamps |
 | `huang_diffusion/measure.py` | The measurement; writes `results/case-huang.json` |
-| `huang_diffusion/report.py` | Builds `report/index.html` from the results and `report/template.html` |
+| `huang_diffusion/context.py` | The ordinary-window comparison and the notes on each window, added after the outcome; writes `results/context.json` |
+| `huang_diffusion/spillover.py` | How the move reached other companies and sectors; writes `results/spillover.json` |
+| `huang_diffusion/report.py` | Builds `report/index.html` from the three result files and `report/template.html` |
 | `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
 | `huang_diffusion/settings.py` | Paths and trading hours shared by the above |
 | `scripts/refresh-bars.ps1` | The scheduled download |
@@ -66,9 +103,12 @@ python -m venv .venv
 
 | Command | What it does |
 |---|---|
-| `python -m huang_diffusion.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH and AMD. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
+| `python -m huang_diffusion.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH, AMD and the 29 tickers of the spillover study. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
 | `python -m huang_diffusion.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
-| `python -m huang_diffusion.report` | Rebuild the chart page from the results file alone |
+| `python -m huang_diffusion.context` | Measure the ordinary windows and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.polygon` | Store Polygon.io 1-minute bars for the 34 tickers (needs a free key in `data/polygon_key.txt`) |
+| `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.report` | Rebuild the chart page from the three result files alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
@@ -76,7 +116,8 @@ every Wednesday and Saturday so later events can be added; if a run fails, a fil
 download needs attention" appears on the Desktop.
 
 To add an event: write its timestamp and source into the record first, then add it to
-`huang_diffusion/events.json` and run `python -m huang_diffusion.measure`.
+`huang_diffusion/events.json` and run `python -m huang_diffusion.measure`, then
+`python -m huang_diffusion.context`.
 
 ## Checks
 
@@ -97,5 +138,15 @@ GitHub Actions runs the same four on every push (`.github/workflows/checks.yml`)
   minute at best, and two are approximate.
 - Yahoo Finance data is unofficial and gives no volume outside 09:30 to 16:00, so volume is not
   measured.
+- Minutes are counted only while trading is open (04:00 to 20:00). Four of the windows run across
+  a night or a weekend, so "224 minutes" on the late-filing notice ends on Monday morning. The
+  chart page says which.
+- Yahoo shows no trading between 20:00 and 04:00, though some venues trade NVDA overnight. The
+  first pre-market price is not necessarily the first price after evening or weekend news.
+- Yahoo's after-hours bars hold wrong prices now and then: 12 SPY closes in the stored month sit
+  1% to 7% away from the minutes on both sides. None is inside an event window. They are removed
+  from the ordinary windows and counted, not deleted from the store.
+- The ordinary windows come from 20 trading days in the same turbulent weeks and overlap each
+  other, so the shares are rough.
 - The prices are not published, so nobody without the stored file can rerun the measurement.
 - Research only. Nothing here is a trading signal.
