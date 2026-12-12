@@ -1,0 +1,137 @@
+# Idea: filing reaction speed
+Date: 2026-12-11
+
+## Hypothesis
+For S&P 500 companies, in the 30 minutes after an 8-K is accepted by SEC EDGAR during US market
+hours, the stock's absolute market-adjusted return is higher than the same stock's norm for that
+time of day and higher than in the 30 minutes before, and at least half of the excess move seen over
+the following 2 hours has happened within the first 30 minutes. Period: the 60 most recent full
+trading days Yahoo Finance serves 5-minute bars for at the first download (from about 2026-09-17),
+extended later with filings accepted after that window, up to 2027-02-12.
+
+This is a measurement, not a trading rule. Nothing is bought or sold.
+
+## Why it should exist
+Large US stocks are watched by traders and algorithms that read filings the moment they appear, so
+public information should be absorbed in minutes. Slow absorption would be easy money, which
+competition removes.
+
+## Prior evidence
+Not checked by search. From memory, unverified: price moves after scheduled announcements complete
+within minutes; many 8-Ks follow a press release that is already public, so the filing can lag the
+news; EDGAR's public site has at times lagged its paid feed by seconds to minutes.
+
+This project's earlier study (`idea-news-reaction-speed.md`) used the first article of a news story
+as the clock and failed: trading was as active before the article as after. Those results were seen
+before this record was written. No price or volume figure around any filing has been seen.
+
+## The rule
+- Universe: S&P 500 members as listed on the day the universe is first downloaded, fixed after that.
+  Benchmark instrument SPY.
+- Event: an original 8-K (not 8-K/A). Event time t0 = EDGAR acceptance time, exact to the second.
+- Included: t0 on a full trading day between 09:30 and 15:30 New York time; at least one item other
+  than 3.03, 5.03, 5.07 and 9.01 (routine or exhibit-only filings).
+- Excluded: an event if a kept event of the same stock started in the previous 2 hours.
+- Prices: 5-minute bars, regular session. Bar return = log close over previous close within the day;
+  the 09:30 bar uses close over its own open. Abnormal return = stock minus SPY for the same bar.
+- Per bar, from 60 minutes before t0 to 120 after: absolute abnormal return (and, as a variant,
+  volume) divided by that stock's median for the same time-of-day bar over its non-event pool.
+- Non-event pool: the stock's bars on days with no 8-K from that company on that day, the trading
+  day before or the trading day after. A time-of-day bar with fewer than 10 pool values gets no ratio.
+  The pool for the explored period and the hold-back spans the whole 60-day window and contains no
+  bars around hold-back events; the extension uses a pool from its own days.
+- Placebo: each pool value divided by the median of the other pool values; the placebo is the mean
+  of those ratios. Every event is compared with its own placebo, never with 1.0.
+- Bar 0 is the first bar starting at or after t0; the bar containing t0 counts as "before". An event
+  needs all six bars of [0, +30 min].
+- Half-life: on the averaged excess curve (mean event ratio minus mean placebo per bar, floored at
+  0) over events with the full 120 minutes after bar 0, the first time by which half of the
+  cumulative excess has accumulated. 90% interval from resampling trading days.
+- Statistics: means across events, standard errors clustered by trading day.
+
+## Data needed
+- Filings: SEC EDGAR submissions data (form, items, acceptance time), free.
+- Prices: Yahoo Finance 5-minute bars for about 500 stocks plus SPY, unadjusted, regular session.
+  Yahoo serves only the latest 60 trading days, so bars must be downloaded and stored at once and
+  again every week or two. Bars already stored: AMD, META, MSFT, NVDA, TSLA, SPY from 2026-09-17.
+- The window: the 60 most recent full trading days with bars at the first download. Its dates are
+  written into this record on the day of that download and do not move.
+- Explored period: the first 45 trading days of the window.
+- Hold-back: the last 15 trading days of the window. Run once, after the explored run, with nothing
+  changed in between. This gives the first verdict.
+- Extension: filings accepted from the first trading day after the window to 2027-02-12. Bars are
+  downloaded and stored as the days pass, but no return or volume statistic is computed from them
+  until one run after 2027-02-12, on the same rule. Further blocks may follow on the same terms:
+  each at least 40 trading days, its end date written here before any of its bars are read, run once.
+
+## Costs and frictions
+Not applicable: no trades. The friction is measurement error: a filing may follow a press release,
+and 5-minute bars cannot resolve anything faster than 5 minutes.
+
+## Benchmark
+The same stock at the same time of day on non-event days (the placebo), net of SPY. The 30 minutes
+before t0 are the second benchmark: they show whether the move came before the filing.
+
+## Pass marks
+On the explored period, again on the hold-back, and again on each extension block, for absolute
+abnormal return:
+1. Trading is unusually active: mean event ratio over [0, +30 min] divided by mean placebo is at
+   least 1.15, with a day-clustered t of at least 2.0 on the mean of (event minus placebo).
+2. It follows the filing: the [0, +30] mean exceeds the [-30, 0) mean, t of at least 2.0 on the
+   difference.
+3. Fast: half-life of the averaged excess curve is 30 minutes or less.
+4. Broad: (event minus placebo) is positive in both halves of the universe split at the median
+   60-day dollar volume.
+5. Sample: at least 150 included events on at least 30 trading days in the explored period, 50 on
+   at least 12 in the hold-back, and 100 on at least 30 in an extension block. Below that the result
+   is "too few events", not pass or fail.
+
+Verdicts. First verdict: pass only if the explored period and the hold-back both pass. It is
+provisional, because 15 trading days give rough day-clustered statistics. Final verdict, after the
+extension: pass only if the explored period and the extension both pass. The hold-back is reported
+beside them and never rerun.
+
+## What would falsify it
+- Mark 1 fails: no measurable reaction to 8-K filings at this resolution. Dropped.
+- Mark 2 fails: the news was public before the filing, so EDGAR acceptance is not the arrival time.
+  Dropped as a clock, and reported as that finding.
+- Marks 1 and 2 met, mark 3 fails: the reaction is slow. Reported as that; not rescued by changing
+  the window, the bar size or the event definition.
+- The explored period and the hold-back disagree: the first verdict is "unsettled", not a pass, and
+  the extension decides. If the explored period and the extension disagree, the final verdict is
+  "not supported".
+
+## Variants allowed
+Four, fixed now:
+1. Volume ratio in place of absolute return, same marks.
+2. Split by 8-K item group (results 2.02; agreements and deals 1.01, 1.02, 2.01; people 5.02;
+   disclosure 7.01, 8.01; everything else), descriptive only.
+3. Filings with a press release exhibit (99.1) against those without, descriptive only.
+4. If the explored event count is below 150 when filings are first counted, widen the universe once
+   to the S&P 1500, before any price or volume figure is computed.
+
+## Practical limits
+- Research only. The study
+  produces no signal and is not to be traded on.
+- Free data only. 16 GB machine, often near full: downloads and processing run one at a time.
+- The SEC asks automated clients to identify themselves with a contact address in the User-Agent.
+  Hugh decides what is sent.
+
+## Assumptions
+- Chosen by Hugh on 2026-12-11: redo the project around how quickly news moves prices, using events
+  with a known release time.
+- Defaults filled in on his behalf: 8-K acceptance time as the clock (earnings calendars and
+  newswires were the alternatives; free newswire timestamps are not available); the S&P 500
+  universe; the excluded items; 5-minute bars; SPY adjustment; the 09:30 to 15:30 window; the
+  30, 60 and 120 minute windows; the extension end date; every pass-mark number; the four variants.
+- Chosen by Hugh on 2026-12-11, after the first draft of this record and before any data was
+  downloaded: the 45 and 15 trading day split of the existing window for a first verdict, with a
+  longer period added later. The sample minimums were reset to fit that split at the same time.
+- The pass-mark thresholds and the measurement details are carried over from the earlier study's
+  record and amendments, whose results on news articles had been seen. They were not tuned to any
+  filing data.
+- Expected sample, not checked: roughly 225 included events in the explored period and 75 in the
+  hold-back. In the five
+  original stocks only 4 of 88 stored 8-Ks fall in market hours, which is why the universe is wide.
+- Yahoo's 60 trading day limit is from the earlier study. The EDGAR dissemination lag and the SEC's
+  request limits are from memory and unverified.
