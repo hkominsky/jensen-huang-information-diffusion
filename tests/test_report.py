@@ -5,20 +5,39 @@ import json
 import pytest
 
 from huang_diffusion import report
-from huang_diffusion.settings import REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
+from huang_diffusion.settings import CONTEXT_PATH, REPORT_PATH, RESULTS_PATH, SPILLOVER_PATH, TEMPLATE_PATH
+
+TEMPLATE = "<script>const DATA = __DATA__; const CONTEXT = __CONTEXT__; const SPILLOVER = __SPILLOVER__;</script>"
 
 
-def test_render_places_the_results_in_the_template():
-    page = report.render([{"key": "a", "move": 0.5}], "<script>const DATA = __DATA__;</script>")
-    assert page == '<script>const DATA = [{"key":"a","move":0.5}];</script>'
+def test_render_places_the_results_and_the_context_in_the_template():
+    page = report.render([{"key": "a", "move": 0.5}], {"windows": 3}, {"reading": "mixed"}, TEMPLATE)
+    assert page == (
+        '<script>const DATA = [{"key":"a","move":0.5}]; const CONTEXT = {"windows":3}; '
+        'const SPILLOVER = {"reading":"mixed"};</script>'
+    )
 
 
-def test_render_refuses_a_template_without_one_placeholder():
+@pytest.mark.parametrize(
+    "template", ["<p>no placeholder</p>", "__DATA__ __CONTEXT__", "__DATA__ __DATA__ __CONTEXT__ __SPILLOVER__"]
+)
+def test_render_refuses_a_template_without_each_placeholder_once(template):
     with pytest.raises(ValueError, match="exactly once"):
-        report.render([], "<p>no placeholder</p>")
+        report.render([], {}, {}, template)
 
 
 def test_the_committed_page_matches_the_committed_results():
     results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
-    expected = report.render(results, TEMPLATE_PATH.read_text(encoding="utf-8"))
+    context = json.loads(CONTEXT_PATH.read_text(encoding="utf-8"))
+    spillover = json.loads(SPILLOVER_PATH.read_text(encoding="utf-8"))
+    expected = report.render(results, context, spillover, TEMPLATE_PATH.read_text(encoding="utf-8"))
     assert REPORT_PATH.read_text(encoding="utf-8") == expected, "run: python -m huang_diffusion.report"
+
+
+def test_the_context_covers_the_same_events_in_the_same_order():
+    results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    context = json.loads(CONTEXT_PATH.read_text(encoding="utf-8"))
+    assert [c["key"] for c in context["events"]] == [r["key"] for r in results]
+    for c, r in zip(context["events"], results, strict=True):
+        assert c["four_hour"] == pytest.approx(r["total_move"], abs=1e-6)
+        assert c["sharpest"] == pytest.approx(r["sharpest"]["move"], abs=1e-6)

@@ -3,161 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Case study: how fast NVDA moved on the Huang news</title>
+<title>How fast Nvidia's price moved on the Huang news</title>
 <style>
 .viz-root {
-  color-scheme: light;
-  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --series-1: #257de0; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series-1: #338ced;
-  }
-}
-:root[data-theme="dark"] .viz-root {
+  /* NVIDIA's colors: its green on black, with white and gray text. One dark scheme, no light one. */
   color-scheme: dark;
-  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
-  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-  --series-1: #338ced;
+  --page: #000000; --surface-1: #1a1a1a; --text-primary: #ffffff; --text-secondary: #a6a6a6;
+  --grid: #2e2e2e; --axis: #4d4d4d; --border: rgba(255,255,255,0.12); --pick: #1f2b0a;
+  --series-1: #76b900;
+  --group-1: #338ced; --group-2: #e76624; --group-3: #00a888; --group-4: #d28e05; --group-5: #e24d8b;
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 html, body { margin: 0; }
-.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
-h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; font-weight: 650; }
-h2 { font-size: 17px; margin: 36px 0 10px; font-weight: 650; }
-p { margin: 0 0 12px; max-width: 72ch; }
-.sub { color: var(--text-secondary); }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-.verdict { display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 8px; }
-.verdict strong { display: block; font-size: 17px; }
-.icon { flex: none; width: 20px; height: 20px; margin-top: 2px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; }
-.tile .num { font-size: 30px; font-weight: 650; line-height: 1.15; }
-.tile .lab { color: var(--text-secondary); font-size: 13px; }
-.meter { height: 6px; border-radius: 3px; background: var(--grid); margin: 8px 0 6px; position: relative; overflow: hidden; }
-.meter i { position: absolute; inset: 0 auto 0 0; background: var(--text-secondary); border-radius: 3px; }
-.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 0 0 12px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: var(--surface-1);
-  color: var(--text-secondary); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
-.seg button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
-.panel h3 { font-size: 15px; margin: 0; font-weight: 650; }
-.panel .sub { font-size: 13px; margin: 0 0 6px; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; font: 15px/1.5 var(--body); }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 56px; }
+h1 { font: 600 34px/1.15 var(--display); margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font: 600 22px/1.2 var(--display); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.quiet { color: var(--text-secondary); }
+.small { font-size: 13px; }
+.figure { font-family: var(--display); font-variant-numeric: tabular-nums; }
+
+/* the eight events on one clock */
+.board { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; margin-top: 28px; }
+.cols, .row { display: grid; grid-template-columns: 364px minmax(160px, 1fr) 120px 96px;
+  column-gap: 18px; align-items: center; padding: 0 16px; }
+.cols { color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; padding-top: 12px; padding-bottom: 10px; align-items: end; }
+.cols .r, .row .r { text-align: right; }
+.ticks { position: relative; height: 16px; }
+.ticks span { position: absolute; bottom: 0; white-space: nowrap; }
+.ticks span:nth-child(2) { left: 20%; transform: translateX(-50%); color: var(--text-primary); }
+.ticks span:nth-child(3) { right: 0; }
+.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0;
+  border-top: 1px solid var(--grid); padding-top: 9px; padding-bottom: 9px; cursor: pointer; position: relative; }
+.row:hover { background: #222222; }
+.row[aria-pressed="true"] { background: var(--pick); }
+.row[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--series-1); }
+.row:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
+.row:last-child { border-radius: 0 0 6px 6px; }
+.row .name { display: block; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .figure { font-size: 19px; }
+.spark { display: block; width: 100%; height: 40px; }
+
+/* one event up close */
+.detail { margin-top: 36px; }
+.facts { display: flex; flex-wrap: wrap; margin: 18px 0 14px; }
+.fact { padding: 0 28px 0 0; margin: 0 28px 10px 0; border-right: 1px solid var(--grid); min-width: 150px; }
+.fact:last-child { border-right: 0; }
+.fact .figure { font-size: 34px; line-height: 1.1; font-weight: 600; display: block; }
+.fact .what { display: block; font-weight: 600; font-size: 13px; }
+.sheet { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 14px 14px 6px; }
 .plot { position: relative; }
 .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
-.legend svg { flex: none; }
-.plot svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary);
-  font-variant-numeric: tabular-nums; }
+.plot svg text { font: 11.5px var(--body); fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: none; z-index: 2; }
-.tip b { font-weight: 650; }
-.tip .row { display: flex; justify-content: space-between; gap: 14px; }
-.tip .row span:first-child { color: var(--text-secondary); }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-th { color: var(--text-secondary); font-weight: 500; font-size: 13px; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.status svg { width: 14px; height: 14px; flex: none; }
-.detail { color: var(--text-secondary); font-size: 13px; display: block; }
-.scroll { overflow-x: auto; }
-details { margin-top: 12px; }
-summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
-footer { margin-top: 36px; color: var(--text-secondary); font-size: 13px; }
+  border-radius: 6px; padding: 7px 10px; font-size: 12.5px; line-height: 1.45; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5); display: none; z-index: 2; }
+.tip b { font-weight: 600; }
+.tip .line { display: flex; justify-content: space-between; gap: 14px; }
+.tip .line span:first-child { color: var(--text-secondary); }
+.tip .line.keyed { justify-content: flex-start; align-items: center; gap: 8px; }
+.tip .line.keyed span:last-child { margin-left: auto; padding-left: 14px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--text-secondary); margin: 0 0 8px 4px; }
+.legend span, .keyname { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+.extra .sheet.chart { padding: 14px 14px 6px; }
 
-.event { margin-top: 28px; }
-.event h2 { margin: 0 0 2px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
-.stats .num { font-size: 26px; font-weight: 650; line-height: 1.2; }
-.stats .lab { color: var(--text-secondary); font-size: 13px; }
-.reading { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border);
-  color: var(--text-primary); margin-left: 8px; vertical-align: middle; font-weight: 500; }
-.cap { color: var(--text-secondary); font-size: 13px; margin: 10px 0 2px; }
+/* the two reference tables */
+.extra { margin-top: 40px; }
+.extra h2 { margin-bottom: 12px; }
+.extra .sheet { padding: 6px 16px; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; border-top: 2px solid var(--series-1); }
+.findings p { padding: 14px 0 0; color: var(--text-secondary); }
+.findings strong { display: block; color: var(--text-primary); font: 600 17px/1.3 var(--display); margin-bottom: 4px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 13px; white-space: nowrap; }
+th:first-child, td:first-child { width: 38%; }
+
+/* the groups of other companies, one row each */
+.cols.g, .row.g { grid-template-columns: 280px minmax(140px, 1fr) 112px 148px 124px; }
+.row.g[aria-pressed="true"] { background: #222222; }
+.row.g[aria-pressed="true"]::before { background: var(--bar); }
+.row.g .name { display: flex; align-items: center; gap: 8px; }
+.row.g .figure { font-size: 17px; }
+.row.g .lag { font-size: 13.5px; }
+.row.member { box-sizing: border-box; cursor: default; background: #141414; padding-top: 4px; padding-bottom: 4px; }
+.row.member:hover { background: #141414; }
+.row.member .what { padding-left: 22px; }
+.row.member .name { font-weight: 500; }
+.row.member .figure { font-size: 14.5px; color: var(--text-secondary); }
+.row.member .spark { height: 26px; }
+.row.member.thin { opacity: 0.5; }
+#spread .board { margin-top: 0; }
+.switch { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
+.switch button { font: 600 13px var(--body); color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); padding: 6px 12px; cursor: pointer; }
+.switch button:first-child { border-radius: 6px 0 0 6px; }
+.switch button:nth-child(2) { border-radius: 0 6px 6px 0; border-left: 0; margin-right: 12px; }
+.switch button[aria-pressed="true"] { color: var(--text-primary); background: var(--pick); border-color: var(--series-1); }
+.switch button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.grouphead { margin-top: 28px; }
+.grouphead h3 { font: 600 20px/1.2 var(--display); margin: 0; }
+.bars { display: grid; grid-template-columns: 250px minmax(120px, 1fr) 180px; column-gap: 18px; align-items: center; padding: 9px 0; border-top: 1px solid var(--grid); }
+.bars.head { border-top: 0; color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.bars .r { text-align: right; font-variant-numeric: tabular-nums; }
+.track { display: flex; align-items: center; gap: 8px; }
+.track i { display: block; height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.track .figure { font-size: 16px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 27px; }
+  .cols { display: none; }
+  .row { grid-template-columns: 1fr 76px 76px; row-gap: 6px; }
+  .row .what { grid-column: 1 / -1; }
+  .row .name { white-space: normal; }
+  .row .spark { grid-column: 1; grid-row: 2; }
+  .fact { border-right: 0; padding-right: 0; }
+  .row.g { grid-template-columns: 1fr 70px 70px; }
+  .row.g .lag { display: none; }
+  .bars { grid-template-columns: 1fr 1fr; row-gap: 4px; }
+  .bars.head { display: none; }
+}
 </style>
 </head>
 <body>
 <div class="viz-root">
 <main>
-  <h1>How fast did Nvidia's share price move on each piece of the Huang news?</h1>
-  <p class="sub">A case study of single events in November and December 2026, minute by minute, including pre-market and after-hours trading. It describes these events only and is not a general result.</p>
-  <div class="card verdict">
-    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--series-1)"/><path d="M10 9v5M10 6.2v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <div><strong>The price moved within a minute or two, and usually before the timestamp</strong>
-    <span>On the reinstatement NVDA rose about 10% in a single pre-market minute, three minutes before the filing reached the SEC. The resignation and the report of the ouster were also in the price minutes before the times fixed in advance, so the readings set in advance mostly say "not fast" or "moved early". The shaded band and the first tile show where the sharpest five minutes actually fell; that part was added after seeing the results.</span></div>
-  </div>
-  <div class="controls" style="margin-top:20px">
-    <div class="seg" role="group" aria-label="Compared with">
-      <button type="button" data-adj="market" aria-pressed="true">Against the market (SPY)</button>
-      <button type="button" data-adj="sector" aria-pressed="false">Against chip stocks (SMH)</button>
-    </div>
-    <div class="legend">
-      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round"/></svg>NVDA, with the comparison taken out</span>
-      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/></svg>Half and 90% of the four-hour move</span>
-      <span><svg width="22" height="10" aria-hidden="true"><rect x="1" y="1" width="20" height="8" fill="var(--series-1)" opacity="0.2"/></svg>Sharpest 5 minutes</span>
+  <h1>How fast Nvidia's price moved on the Huang news</h1>
+  <p class="quiet">Eight moments in November and December 2026, followed minute by minute from an hour before to four hours after, with the market taken out.</p>
+
+  <div class="board" id="board">
+    <div class="cols">
+      <span>Event</span>
+      <span class="ticks"><span></span><span>News Public</span><span>4 Hours After</span></span>
+      <span class="r">Sharpest 5 Minutes</span>
+      <span class="r">Four Hours</span>
     </div>
   </div>
-  <div id="events"></div>
-  <h2>All events</h2>
-  <div class="scroll card"><table id="summary"></table></div>
-  <footer>
-    "Fast" was fixed in advance as half of the four-hour move within 5 minutes and 90% within 30. Times are New York time and count
-    only minutes when trading is open (04:00 to 20:00). The rule and the source of each timestamp are in
-    <code>idea-huang-case-study.md</code>. Prices are from Yahoo Finance. Research only.
-  </footer>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <section class="extra">
+    <h2>How it spread to other companies and sectors</h2>
+    <div id="spread" aria-live="polite"></div>
+  </section>
+  <section class="extra">
+    <h2>The five big events together</h2>
+    <div class="sheet" id="overall"></div>
+  </section>
+
+  <section class="extra">
+    <h2>What it shows</h2>
+    <div class="findings" id="findings">
+      <p><strong>Surprises were priced in one to five minutes.</strong> The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</p>
+      <p><strong>Two of the four SEC filing times ran behind the price.</strong> The resignation and the reinstatement moved three to four minutes before the filing. The other two filings moved on time.</p>
+      <p><strong>A fast move was not always the final one.</strong> After the resignation the price fell about 5% by the open and recovered it within ten minutes.</p>
+    </div>
+  </section>
 </main>
 </div>
 <script>
 const DATA = __DATA__;
-let adj = "market";
+const CONTEXT = __CONTEXT__;
+const SPILL = __SPILLOVER__;
+const CTX = Object.fromEntries(CONTEXT.events.map((c) => [c.key, c]));
+const BEFORE = 60, SPAN = 5;
 const NS = "http://www.w3.org/2000/svg";
 const el = (name, attrs = {}, text) => { const n = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text !== undefined) n.textContent = text; return n; };
 const html = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-const BEFORE = 60;
-const pct = (v, d = 1) => v === null || v === undefined ? "n/a" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(d)}%`;
-const mins = (v) => v === null || v === undefined ? "not within 4 hours" : `${v} min`;
-const view = (e) => adj === "market" ? e : {...e, ...e.variants.sector};
+const missing = (v) => v === null || v === undefined;
+const pct = (v, d = 1) => { if (missing(v)) return "n/a"; const t = Math.abs(v * 100).toFixed(d); return `${Number(t) === 0 ? "" : v > 0 ? "+" : "−"}${t}%`; };
+const share = (v) => missing(v) ? "n/a" : v === 0 ? "None" : v < 0.005 ? "Under 1%" : `${Math.round(v * 100)}%`;
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function when(iso) { const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${MONTHS[m - 1]} ${d}, ${iso.slice(11, 16)}`; }
+const hhmm = (e, i) => e.clock[i].slice(6);
 function niceStep(range) { for (const s of [0.5, 1, 2, 5, 10, 20]) if (range / s <= 6) return s; return 50; }
+function extent(path) { const vals = path.filter((p) => p !== null); return [Math.min(0, ...vals), Math.max(0, ...vals)]; }
+
+let picked = DATA.find((e) => `#${e.key}` === location.hash)
+  || DATA.reduce((a, b) => Math.abs((b.sharpest || {}).move || 0) > Math.abs((a.sharpest || {}).move || 0) ? b : a);
+
+function spark(e) {
+  const W = 300, H = 40, path = e.path_pct, n = path.length, [lo, hi] = extent(path);
+  const x = (i) => i / (n - 1) * W, y = (p) => 4 + (hi - p) / (hi - lo || 1) * (H - 8);
+  const svg = el("svg", {class: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true"});
+  svg.append(el("line", {x1: 0, x2: W, y1: y(0), y2: y(0), stroke: "var(--grid)", "stroke-width": 1, "vector-effect": "non-scaling-stroke"}));
+  if (e.sharpest) svg.append(el("rect", {x: x(e.sharpest.position - 1), y: 0, width: x(SPAN), height: H, fill: "var(--series-1)", opacity: 0.2}));
+  svg.append(el("line", {x1: x(BEFORE), x2: x(BEFORE), y1: 0, y2: H, stroke: "var(--axis)", "stroke-width": 1, "vector-effect": "non-scaling-stroke"}));
+  let d = "", pen = false;
+  path.forEach((p, i) => { if (p === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`; pen = true; });
+  svg.append(el("path", {d, fill: "none", stroke: "var(--series-1)", "stroke-width": 1.75, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke"}));
+  return svg;
+}
+
+function board() {
+  const box = document.getElementById("board");
+  for (const old of box.querySelectorAll(".row")) old.remove();
+  for (const e of DATA) {
+    const c = CTX[e.key], row = html("button", "row");
+    row.type = "button"; row.setAttribute("aria-pressed", String(e === picked));
+    const what = html("span", "what"); what.append(html("span", "name", e.title), html("span", "quiet small", when(e.t0)));
+    row.append(what, spark(e), html("span", "figure r", pct(c.sharpest)), html("span", "figure r", pct(c.four_hour)));
+    row.addEventListener("click", () => { picked = e; history.replaceState(null, "", `#${e.key}`); board(); detail(); spread(); });
+    box.append(row);
+  }
+}
 
 function chart(e) {
-  const v = view(e), path = v.path_pct, n = path.length;
-  const W = 1000, H = 320, L = 46, R = 16, T = 18, B = 44;
-  const vals = path.filter((p) => p !== null);
-  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const c = CTX[e.key], path = e.path_pct, n = path.length;
+  const W = 1000, H = 330, L = 46, R = 16, T = 22, B = 30;
+  let [lo, hi] = extent(path);
   const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
   const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
   const plot = html("div", "plot");
-  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${e.title}: NVDA's move minute by minute from an hour before to four hours after`});
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${e.title}: NVDA against SPY, minute by minute, from an hour before to four hours after`});
   plot.append(svg);
   for (let p = lo; p <= hi + 1e-9; p += step) {
     svg.append(el("line", {x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: Math.abs(p) < 1e-9 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
     svg.append(el("text", {x: L - 6, y: y(p) + 4, "text-anchor": "end"}, `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%`));
   }
-  for (let i = 0; i < n; i += 30) svg.append(el("text", {x: x(i), y: H - B + 16, "text-anchor": "middle"}, e.clock[i].slice(6)));
-  svg.append(el("text", {x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle"}, `New York time, ${e.clock[BEFORE].slice(0, 5)}${e.clock[0].slice(0, 5) !== e.clock[n - 1].slice(0, 5) ? " (window spans more than one day; closed hours skipped)" : ""}`));
-  // session changes inside the window
-  e.clock.forEach((c, i) => { const t = c.slice(6); if (i > 0 && (t === "09:30" || t === "16:00")) {
-    svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--grid)", "stroke-width": 1}));
-    svg.append(el("text", {x: x(i) + 4, y: H - B - 6}, t === "09:30" ? "Market opens" : "Market closes")); } });
-  if (adj === "market" && e.sharpest && e.sharpest.position !== undefined) svg.append(el("rect", {x: x(e.sharpest.position - 1), y: T, width: x(5) - x(0), height: H - T - B, fill: "var(--series-1)", opacity: 0.12}));
-  svg.append(el("line", {x1: x(BEFORE), x2: x(BEFORE), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1}));
-  svg.append(el("text", {x: x(BEFORE) + 5, y: T + 9}, e.market_shut_at_t0 ? "First trading after the news" : "News public"));
-  if (v.minutes_to) for (const [k, label] of [["50%", "half"], ["90%", "90%"]]) {
-    const m = v.minutes_to[k]; if (m === null || m === undefined) continue;
-    const level = v.total_move * 100 * (k === "50%" ? 0.5 : 0.9);
-    svg.append(el("line", {x1: L, x2: W - R, y1: y(level), y2: y(level), stroke: "var(--text-secondary)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}));
-    svg.append(el("text", {x: W - R, y: y(level) - 5, "text-anchor": "end"}, `${label} of the move: ${m} min`));
-  }
+  for (let i = 0; i < n; i += 30) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, hhmm(e, i)));
+  const mark = (i, label) => { svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 4"}));
+    svg.append(el("text", {x: x(i) + 5, y: H - B - 6}, label)); };
+  e.clock.forEach((stamp, i) => { if (i === 0 || i === BEFORE) return; const t = stamp.slice(6);
+    if (stamp.slice(0, 5) !== e.clock[i - 1].slice(0, 5)) mark(i, c.closed_hours_skipped > 24 ? "Weekend skipped" : "Night skipped");
+    else if (t === "09:30") mark(i, "Market opens"); else if (t === "16:00") mark(i, "Market closes"); });
+  if (e.sharpest) svg.append(el("rect", {x: x(e.sharpest.position - 1), y: T, width: x(SPAN) - x(0), height: H - T - B, fill: "var(--series-1)", opacity: 0.14}));
+  svg.append(el("line", {x1: x(BEFORE), x2: x(BEFORE), y1: T - 6, y2: H - B, stroke: "var(--text-secondary)", "stroke-width": 1}));
+  svg.append(el("text", {x: x(BEFORE) + 5, y: T - 8, fill: "var(--text-primary)"}, e.market_shut_at_t0 ? "Trading reopens after the news" : `News public ${e.t0.slice(11, 16)}`));
   let d = "", pen = false;
   path.forEach((p, i) => { if (p === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`; pen = true; });
   svg.append(el("path", {d, fill: "none", stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
@@ -172,10 +251,10 @@ function chart(e) {
     if (path[i] === null) return;
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(path[i])); dot.setAttribute("visibility", "visible");
-    tip.replaceChildren(html("b", "", e.clock[i].slice(6)));
+    tip.replaceChildren(html("b", "", hhmm(e, i)));
     const k = i - BEFORE;
-    const rows = [["From the news", k < 0 ? `${-k} min before` : `${k + 1} min after`], ["Move so far", pct(path[i] / 100, 2)]];
-    for (const [a, b] of rows) { const r = html("div", "row"); r.append(html("span", "", a), html("span", "", b)); tip.append(r); }
+    for (const [a, b] of [["From the news", k < 0 ? `${-k} min before` : `${k + 1} min after`], ["Move so far", pct(path[i] / 100, 2)]]) {
+      const line = html("div", "line"); line.append(html("span", "", a), html("span", "", b)); tip.append(line); }
     tip.style.display = "block";
     const left = x(i) / W * box.width;
     tip.style.left = `${left > box.width / 2 ? left - tip.offsetWidth - 12 : left + 12}px`; tip.style.top = "8px";
@@ -185,36 +264,200 @@ function chart(e) {
   return plot;
 }
 
-function draw() {
-  const box = document.getElementById("events"); box.replaceChildren();
-  for (const e of DATA) {
-    const v = view(e), sec = html("section", "event");
-    const h = html("h2", "", e.title); h.append(html("span", "reading", v.reading[0].toUpperCase() + v.reading.slice(1))); sec.append(h);
-    sec.append(html("p", "sub", `${e.market_shut_at_t0 ? "News public" : "First public"} ${e.t0.slice(0, 16).replace("T", " ")} New York time · ${e.source} · ${e.resolution} bars${e.note ? " · " + e.note : ""}`));
-    const stats = html("div", "stats");
-    const tiles = [[pct(v.total_move), "move over four hours, comparison taken out"]];
-    if (v.minutes_to) tiles.push([mins(v.minutes_to["50%"]), "until half of it was done"], [mins(v.minutes_to["90%"]), "until 90% was done"],
-      [v.before_share === null || v.before_share === undefined ? "n/a" : `${Math.round(v.before_share * 100)}%`, "hour before, as a share of the four-hour move"]);
-    if (adj === "market" && e.sharpest && e.sharpest.move !== undefined) { const b = e.sharpest, at = e.clock[b.position].slice(6);
-      tiles.unshift([pct(b.move), `sharpest 5 minutes, from ${at}: ${b.starts < 0 ? `${-b.starts} min before the timestamp` : b.starts === 0 ? "the minute of the timestamp" : `${b.starts} min after the timestamp`}${e.resolution === "1 minute" || (e.resolution !== "5 minutes" && b.starts > -11) ? `; ${pct(b.biggest_minute)} in its biggest single minute` : ""}`]); }
-    for (const [num, lab] of tiles) { const t = html("div", "card"); t.append(html("div", "num", num), html("div", "lab", lab)); stats.append(t); }
-    sec.append(stats);
-    const card = html("div", "card"); card.append(chart(e));
-    sec.append(card); box.append(sec);
+function detail() {
+  const e = picked, c = CTX[e.key], box = document.getElementById("detail"); box.replaceChildren();
+  box.append(html("h2", "", e.title));
+  box.append(html("p", "quiet", `${when(e.t0)} New York time. ${e.source}.`));
+  const against = (v) => missing(v) ? "" : v === 0 ? "Larger than every ordinary window" : `As large in ${share(v).toLowerCase()} of ordinary windows`;
+  const b = e.sharpest, started = !b ? "" : e.market_shut_at_t0 && b.starts === 0 ? "the gap when trading reopened"
+    : `from ${hhmm(e, b.position)}, ${b.starts < 0 ? `${-b.starts} min before the news time` : b.starts === 0 ? "the minute of the news" : `${b.starts} min after the news time`}`;
+  const facts = html("div", "facts");
+  for (const [num, what, note, extra] of [
+    [pct(c.sharpest), "Sharpest 5 minutes", started, against(c.sharpest_larger_share)],
+    [pct(c.half_hour), "First 30 minutes", "", against(c.half_hour_larger_share)],
+    [pct(c.four_hour), "Four hours", c.closed_hours_skipped > 0 ? `skips ${Math.round(c.closed_hours_skipped)} hours when trading was shut` : "", against(c.four_hour_larger_share)]]) {
+    const f = html("div", "fact"); f.append(html("span", "figure", num), html("span", "what", what));
+    for (const line of [note, extra]) if (line) f.append(html("span", "quiet small", line), document.createElement("br"));
+    facts.append(f);
   }
-  const t = document.getElementById("summary"); t.replaceChildren();
-  const head = t.insertRow();
-  for (const [k, cls] of [["Event", ""], ["First public (New York)", ""], ["Four-hour move", "num"], ["Half done", "num"], ["90% done", "num"], ["Hour before", "num"], ["AMD, same window", "num"], ["Reading", ""]]) {
-    const th = document.createElement("th"); th.textContent = k; th.className = cls; head.append(th); }
-  for (const e of DATA) { const v = view(e), r = t.insertRow();
-    const cells = [[e.title, ""], [e.t0.slice(0, 16).replace("T", " "), ""], [pct(v.total_move), "num"], [v.minutes_to ? mins(v.minutes_to["50%"]) : "n/a", "num"],
-      [v.minutes_to ? mins(v.minutes_to["90%"]) : "n/a", "num"], [v.before_share === null || v.before_share === undefined ? "n/a" : `${Math.round(v.before_share * 100)}%`, "num"],
-      [pct(e.variants.peer.total_move), "num"], [v.reading, ""]];
-    for (const [text, cls] of cells) { const td = r.insertCell(); td.textContent = text; td.className = cls; } }
+  box.append(facts);
+  const sheet = html("div", "sheet"); sheet.append(chart(e)); box.append(sheet);
+  const notes = [e.note, c.lead_in_bars === 0 ? "No trade is stored in the hour before." : "", e.resolution === "1 minute" ? "" : `Read from ${e.resolution} bars.`].filter(Boolean);
+  if (notes.length) { const p = html("p", "quiet small", notes.join(" ")); p.style.marginTop = "10px"; box.append(p); }
 }
-for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => { adj = b.dataset.adj;
-  for (const o of document.querySelectorAll(".seg button")) o.setAttribute("aria-pressed", String(o === b)); draw(); });
-draw();
+
+function table(target, heads, rows) {
+  const t = typeof target === "string" ? document.getElementById(target) : target, head = t.insertRow();
+  for (const [k, cls] of heads) { const th = document.createElement("th"); th.textContent = k; th.className = cls; head.append(th); }
+  for (const cells of rows) { const r = t.insertRow(); cells.forEach((cell, i) => { const td = r.insertCell(); td.className = heads[i][1];
+    if (cell instanceof Node) td.append(cell); else td.textContent = cell; }); }
+}
+
+// How the move reached other companies: 5-minute bars, plain returns, one row per group.
+const GROUP_NAMES = Object.keys(SPILL.groups), GROUP_COLORS = GROUP_NAMES.map((_, i) => `var(--group-${i + 1})`);
+let fine = Boolean(SPILL.minute);  // 1-minute bars where they are stored, else the 5-minute bars of the rule
+const SET = () => fine && SPILL.minute ? SPILL.minute : SPILL;
+const barMin = () => SET().bar_minutes || 5, lead = () => SET().lead_bars || 12;
+const same = () => barMin() === 1 ? "minute" : "5 minutes";
+const FUNDS = {XLF: "Financials", XLV: "Health care", XLE: "Energy", XLI: "Industrials", XLP: "Consumer staples", XLU: "Utilities",
+  XLY: "Consumer discretionary", XLB: "Materials", XLRE: "Real estate", XLC: "Communication services"};
+const whole = (v) => missing(v) ? "n/a" : `${Math.round(v * 100) < 0 ? "−" : ""}${Math.abs(Math.round(v * 100))}%`;
+const lagText = (v) => missing(v) ? "n/a" : v === 0 ? `Same ${same()}` : v < 0 ? `${-v} min ahead` : `${v} min later`;
+const swatch = (color) => { const k = html("span", "swatch"); k.style.background = color; return k; };
+const keyed = (text, color) => { const k = html("span", "keyname"); k.append(swatch(color), document.createTextNode(text)); return k; };
+let group = null;  // the group opened up into its companies, or null for all five groups
+
+function miniSpark(path, color, lo, hi) {
+  const W = 300, H = 40, n = path.length;
+  const x = (i) => i / (n - 1) * W, y = (p) => 4 + (hi - p) / (hi - lo || 1) * (H - 8);
+  const svg = el("svg", {class: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true"});
+  svg.append(el("line", {x1: 0, x2: W, y1: y(0), y2: y(0), stroke: "var(--grid)", "stroke-width": 1, "vector-effect": "non-scaling-stroke"}));
+  svg.append(el("line", {x1: x(lead()), x2: x(lead()), y1: 0, y2: H, stroke: "var(--axis)", "stroke-width": 1, "vector-effect": "non-scaling-stroke"}));
+  let d = "", pen = false;
+  path.forEach((p, i) => { if (p === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`; pen = true; });
+  svg.append(el("path", {d, fill: "none", stroke: color, "stroke-width": 1.75, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke"}));
+  return svg;
+}
+
+function groupChart(e) {
+  const color = group ? GROUP_COLORS[GROUP_NAMES.indexOf(group)] : null;
+  const members = group ? e.groups[group].used.map((t) => ({name: t, color, path: e.tickers[t].path_pct, width: 1.25, opacity: 0.55, member: true})) : [];
+  const series = [{name: "NVDA", color: "var(--series-1)", path: e.source.path_pct, width: 2.5},
+    ...(group ? [{name: `${group}, average`, color, path: e.groups[group].path_pct, width: 2.5}, ...members]
+      : GROUP_NAMES.map((g, i) => ({name: g, color: GROUP_COLORS[i], path: e.groups[g].path_pct, width: 1.75})))];
+  const n = e.clock.length, W = 1000, H = 360, L = 46, R = group ? 52 : 16, T = 22, B = 30;
+  let [lo, hi] = extent(series.flatMap((k) => k.path));
+  const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+  const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
+  const plot = html("div", "plot");
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${e.title}: price moves of NVDA and ${group ? `the ${group.toLowerCase()} group` : "five groups of companies"}, in ${barMin()}-minute steps`});
+  plot.append(svg);
+  for (let p = lo; p <= hi + 1e-9; p += step) {
+    svg.append(el("line", {x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: Math.abs(p) < 1e-9 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
+    svg.append(el("text", {x: L - 6, y: y(p) + 4, "text-anchor": "end"}, `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%`));
+  }
+  for (let i = 0; i < n; i += 30 / barMin()) svg.append(el("text", {x: x(i), y: H - B + 17, "text-anchor": i === 0 ? "start" : "middle"}, e.clock[i].slice(6)));
+  const mark = (i, label) => { svg.append(el("line", {x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 4"}));
+    svg.append(el("text", {x: x(i) + 5, y: H - B - 6}, label)); };
+  e.clock.forEach((stamp, i) => { if (i === 0 || i === lead()) return; const t = stamp.slice(6);
+    if (stamp.slice(0, 5) !== e.clock[i - 1].slice(0, 5)) mark(i, "Trading shut"); else if (t === "09:30") mark(i, "Market opens"); else if (t === "16:00") mark(i, "Market closes"); });
+  svg.append(el("line", {x1: x(lead()), x2: x(lead()), y1: T - 6, y2: H - B, stroke: "var(--text-secondary)", "stroke-width": 1}));
+  svg.append(el("text", {x: x(lead()) + 5, y: T - 8, fill: "var(--text-primary)"}, e.clock[lead()].slice(0, 5) !== e.clock[lead() - 1].slice(0, 5) ? "Trading reopens after the news" : `News public ${e.t0.slice(11, 16)}`));
+  for (const k of [...series].reverse()) { let d = "", pen = false;
+    k.path.forEach((p, i) => { if (p === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`; pen = true; });
+    svg.append(el("path", {d, fill: "none", stroke: k.color, "stroke-width": k.width, opacity: k.opacity || 1, "stroke-linejoin": "round", "stroke-linecap": "round"})); }
+  // each company named at the end of its line, nudged apart where they would overlap
+  const ends = members.map((k) => ({name: k.name, at: y(k.path[n - 1])})).sort((a, b) => a.at - b.at);
+  ends.forEach((k, i) => { if (i && k.at < ends[i - 1].at + 12) k.at = ends[i - 1].at + 12; });
+  const over = ends.length ? Math.max(0, ends[ends.length - 1].at - (H - B)) : 0;
+  for (const k of ends) svg.append(el("text", {x: W - R + 6, y: k.at - over + 4}, k.name));
+  const cross = el("line", {y1: T, y2: H - B, stroke: "var(--text-secondary)", "stroke-width": 1, visibility: "hidden"});
+  const hit = el("rect", {x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent"});
+  svg.append(cross, hit);
+  const tip = html("div", "tip"); plot.append(tip);
+  const show = (evt) => { const box = svg.getBoundingClientRect(), px = (evt.clientX - box.left) / box.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(html("b", "", e.clock[i].slice(6)));
+    const listed = [...series.filter((k) => !k.member), ...members.slice().sort((a, b) => b.path[i] - a.path[i])];
+    for (const k of listed) { const line = html("div", "line keyed"); line.append(swatch(k.color), html("span", "", k.name), html("span", "", missing(k.path[i]) ? "n/a" : pct(k.path[i] / 100, 2))); tip.append(line); }
+    tip.style.display = "block"; const left = x(i) / W * box.width;
+    tip.style.left = `${left > box.width / 2 ? left - tip.offsetWidth - 12 : left + 12}px`; tip.style.top = "8px"; };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+  const legend = html("div", "legend");
+  if (group) { legend.append(keyed("NVDA", "var(--series-1)"), keyed(`${group}, average`, color)); const each = keyed(members.length === 1 ? "The one fund that traded enough" : "Each company or fund", color); each.firstChild.style.opacity = 0.55; each.firstChild.style.height = "2px"; legend.append(each); }
+  else legend.append(keyed("NVDA", "var(--series-1)"), ...GROUP_NAMES.map((g, i) => keyed(g, GROUP_COLORS[i])));
+  const sheet = html("div", "sheet chart"); sheet.append(legend, plot);
+  return sheet;
+}
+
+function spread() {
+  const box = document.getElementById("spread"), e = SET().events.find((k) => k.key === picked.key); box.replaceChildren();
+  if (SPILL.minute) {
+    const bar = html("div", "switch");
+    for (const [on, label, from] of [[true, "1-Minute Bars", SPILL.minute.source], [false, "5-Minute Bars", SPILL.source]]) {
+      const b = html("button", "", label); b.type = "button"; b.title = from; b.setAttribute("aria-pressed", String(fine === on));
+      b.addEventListener("click", () => { fine = on; spread(); overall(); }); bar.append(b); }
+    bar.append(html("span", "quiet small", fine ? "Polygon.io. Added later, for a closer look." : "Yahoo Finance. The bars the rule was fixed on."));
+    box.append(bar);
+  }
+  if (!e) { box.append(html("p", "quiet", `Measured only for the ${SPILL.events.length} events where NVDA's own move stood out. Pick one of those to see it.`)); return; }
+  const clear = GROUP_NAMES.filter((g) => e.groups[g].clear);
+  const top = GROUP_NAMES.reduce((a, g) => Math.abs(e.groups[g].soon) > Math.abs(e.groups[a].soon) ? g : a);
+  const slow = clear.length ? clear.reduce((a, g) => e.groups[g].lag > e.groups[a].lag ? g : a) : null;
+  const r = group ? e.groups[group] : null, used = group ? r.used : [];
+  const most = used.length ? used.reduce((a, t) => Math.abs(e.tickers[t].soon) > Math.abs(e.tickers[a].soon) ? t : a) : null;
+  const head = html("div", "grouphead");
+  head.append(html("h3", "", group || "All five groups"));
+  head.append(html("p", "quiet", !group ? "Each group's average move. Pick a group above to see its companies."
+    : `Average of ${used.length === r.of ? (group === "Other sectors" ? `${r.of} sector funds` : used.join(", ")) : `the ${used.length} of ${r.of} that traded enough: ${used.join(", ")}`}.`));
+  const facts = html("div", "facts");
+  for (const [num, what, note] of !group ? [
+    [`${clear.length} of ${GROUP_NAMES.length}`, "Groups moved clearly", "At least twice an ordinary move"],
+    [pct(e.groups[top].soon), `Largest move after ${SPILL.soon_minutes} minutes`, `${top}, against NVDA's ${pct(e.source.soon)}`],
+    [slow ? (e.groups[slow].lag <= 0 ? "None" : `${e.groups[slow].lag} min`) : "n/a", "Longest delay behind NVDA", slow ? (e.groups[slow].lag <= 0 ? `Every group moved in the same ${same()}` : slow) : "No group moved clearly"]] : [
+    [pct(r.at_once), `Same ${same()} as the news`, `NVDA moved ${pct(e.source.at_once)}`],
+    [pct(r.soon), `After ${SPILL.soon_minutes} minutes`, `${whole(r.pass_through)} of NVDA's ${pct(e.source.soon)}${most && used.length > 1 ? `. ${most} moved most, ${pct(e.tickers[most].soon)}` : ""}`],
+    [r.clear ? (r.lag <= 0 ? "None" : `${r.lag} min`) : "n/a", "Delay behind NVDA", r.clear ? (r.lag <= 0 ? `Moved in the same ${same()}` : "To reach half of its 30-minute move") : "No clear move: under twice an ordinary move"]]) {
+    const f = html("div", "fact"); f.append(html("span", "figure", num), html("span", "what", what), html("span", "quiet small", note)); facts.append(f);
+  }
+  head.append(facts);
+
+  const paths = [...GROUP_NAMES.map((g) => e.groups[g].path_pct), ...(group ? e.groups[group].used.map((t) => e.tickers[t].path_pct) : [])];
+  const [lo, hi] = extent(paths.flat());
+  const list = html("div", "board"), cols = html("div", "cols g"), ticks = html("span", "ticks");
+  ticks.append(html("span"), html("span", "", "News Public"), html("span", "", "4 Hours After"));
+  cols.append(html("span", "", "Group"), ticks, html("span", "r", `After ${SPILL.soon_minutes} Minutes`), html("span", "r", "Share Of NVDA's Move"), html("span", "", "Behind NVDA"));
+  list.append(cols);
+  GROUP_NAMES.forEach((g, i) => {
+    const r = e.groups[g], row = html("button", "row g"), open = g === group;
+    row.type = "button"; row.setAttribute("aria-pressed", String(open)); row.setAttribute("aria-expanded", String(open)); row.style.setProperty("--bar", GROUP_COLORS[i]);
+    const name = html("span", "name"); name.append(swatch(GROUP_COLORS[i]), document.createTextNode(g));
+    const counted = r.used.length === r.of ? (g === "Other sectors" ? `${r.of} sector funds` : SPILL.groups[g].join(", ")) : `${r.used.length} of ${r.of} traded enough to count`;
+    const what = html("span", "what"); what.append(name, html("span", "quiet small", counted));
+    row.append(what, miniSpark(r.path_pct, GROUP_COLORS[i], lo, hi), html("span", "figure r", pct(r.soon)), html("span", "figure r", whole(r.pass_through)), html("span", "lag quiet", r.clear ? lagText(r.lag) : "No clear move"));
+    row.addEventListener("click", () => { group = open ? null : g; spread(); });
+    list.append(row);
+    if (!open) return;
+    for (const t of SPILL.groups[g]) {
+      const m = e.tickers[t], thin = !r.used.includes(t), line = html("div", `row g member${thin ? " thin" : ""}`);
+      const label = html("span", "what"); label.append(html("span", "name", t), html("span", "quiet small", thin ? "Too few trades to count" : FUNDS[t] || ""));
+      line.append(label, miniSpark(m.path_pct, GROUP_COLORS[i], lo, hi), html("span", "figure r", pct(m.soon)), html("span", "figure r", whole(m.pass_through)), html("span", "lag quiet", m.clear ? lagText(m.lag) : "No clear move"));
+      list.append(line);
+    }
+  });
+  box.append(list, head, groupChart(e));
+}
+
+function overall() {
+  const box = document.getElementById("overall"), head = html("div", "bars head"); box.replaceChildren();
+  head.append(html("span", "", "Group"), html("span", "", "Share Of NVDA's Move"), html("span", "", "Typical Delay Behind NVDA"));
+  box.append(head);
+  const most = Math.max(...GROUP_NAMES.map((g) => SET().overall[g].pass_through));
+  GROUP_NAMES.forEach((g, i) => { const r = SET().overall[g], row = html("div", "bars"), track = html("span", "track"), bar = document.createElement("i");
+    bar.style.width = `${Math.max(0, r.pass_through) / most * 78}%`; bar.style.background = GROUP_COLORS[i];
+    track.append(bar, html("span", "figure", whole(r.pass_through)));
+    row.append(keyed(g, GROUP_COLORS[i]), track, html("span", "quiet", lagText(r.median_lag)));
+    box.append(row); });
+}
+overall();
+const moved = SPILL.events.filter((e) => GROUP_NAMES.some((g) => e.groups[g].clear));
+for (const [lead, text] of [
+  [`Other companies moved clearly in ${moved.length} of the ${SPILL.events.length} big events.`, moved.map((e) => { const lags = GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag), late = Math.max(...lags);
+    return `${e.title}: ${lags.length} of ${GROUP_NAMES.length} groups, ${late <= 0 ? "in the same 5 minutes" : late <= 5 ? "within 5 minutes" : `up to ${late} minutes later`}.`; }).join(" ")],
+  ["Closer companies matched more of the move.", `Share of NVDA's ${SPILL.soon_minutes}-minute move matched: ${GROUP_NAMES.map((g) => `${g[0].toLowerCase() === g[0] || g.startsWith("AI") ? g : g[0].toLowerCase() + g.slice(1)} ${whole(SPILL.overall[g].pass_through)}`).join(", ")}.`]]) {
+  const p = document.createElement("p"); p.append(html("strong", "", lead), document.createTextNode(text)); document.getElementById("findings").append(p); }
+
+if (SPILL.minute) {
+  const e = SPILL.minute.events.find((k) => k.key === "reinstatement"), lags = e ? GROUP_NAMES.filter((g) => e.groups[g].clear).map((g) => e.groups[g].lag) : [];
+  if (lags.length) { const p = document.createElement("p");
+    p.append(html("strong", "", "At one minute, a short delay shows."), document.createTextNode(`On the reinstatement, ${lags.length} groups followed NVDA by ${Math.min(...lags)} to ${Math.max(...lags)} minutes. The 5-minute bars had hidden this.`));
+    document.getElementById("findings").append(p); }
+}
+board();
+detail();
+spread();
 </script>
 </body>
 </html>
