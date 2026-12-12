@@ -1,4 +1,4 @@
-# Information diffusion model
+# Event reaction
 
 How fast did Nvidia's share price move on each piece of the news about its CEO in November and
 December 2026?
@@ -72,7 +72,7 @@ python -m venv .venv
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
-every Wednesday and Saturday so later events can be added; if a run fails, a file named "IDM
+every Wednesday and Saturday so later events can be added; if a run fails, a file named "NVDA
 download needs attention" appears on the Desktop.
 
 To add an event: write its timestamp and source into the record first, then add it to

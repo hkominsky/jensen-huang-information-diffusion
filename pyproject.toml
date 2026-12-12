@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "information-diffusion-model"
+name = "event-reaction"
 version = "0.3.0"
 description = "How fast did one stock's price move on each piece of a news story?"
 requires-python = ">=3.11"

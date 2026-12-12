@@ -1,5 +1,5 @@
 # Stores NVDA's minute bars (and its comparisons) before Yahoo stops serving them, so later turns
-# in the story can be added to the case study. Run by the Windows scheduled task "IDM refresh bars".
+# in the story can be added to the case study. Run by the Windows scheduled task "Event reaction refresh bars".
 #
 # The capture decides whether a run was clean and says so with its exit code: 0 is clean, anything
 # else is a problem. Each problem it found is printed on a line starting "PROBLEM:".
@@ -13,7 +13,7 @@ Set-Location $repo
 $python = Join-Path $repo '.venv\Scripts\python.exe'
 $log = Join-Path $repo 'data\refresh.log'
 $last = Join-Path $repo 'data\refresh-last.txt'
-$warning = Join-Path ([Environment]::GetFolderPath('Desktop')) 'IDM download needs attention.txt'
+$warning = Join-Path ([Environment]::GetFolderPath('Desktop')) 'NVDA download needs attention.txt'
 
 $ErrorActionPreference = 'Continue'
 $lines = & $python -m event_reaction.capture 2>&1 | ForEach-Object { "$_" }
