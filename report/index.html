@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How fast Nvidia's price moved on the Huang news</title>
+<title>How fast Nvidia priced the Huang news</title>
 <style>
 .viz-root {
   /* NVIDIA's colors: its green on black, with white and gray text. One dark scheme, no light one. */
@@ -27,7 +27,7 @@ p { margin: 0; max-width: 68ch; }
 
 /* the eight events on one clock */
 .board { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; margin-top: 28px; }
-.cols, .row { display: grid; grid-template-columns: 364px minmax(160px, 1fr) 120px 96px;
+.cols, .row { display: grid; grid-template-columns: minmax(180px, 364px) minmax(120px, 1fr) 116px 92px;
   column-gap: 18px; align-items: center; padding: 0 16px; }
 .cols { color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; padding-top: 12px; padding-bottom: 10px; align-items: end; }
 .cols .r, .row .r { text-align: right; }
@@ -42,7 +42,7 @@ p { margin: 0; max-width: 68ch; }
 .row[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--series-1); }
 .row:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
 .row:last-child { border-radius: 0 0 6px 6px; }
-.row .name { display: block; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .name { display: block; font-weight: 600; line-height: 1.3; }
 .row .figure { font-size: 19px; }
 .spark { display: block; width: 100%; height: 40px; }
 
@@ -74,9 +74,11 @@ p { margin: 0; max-width: 68ch; }
 .extra { margin-top: 40px; }
 .extra h2 { margin-bottom: 12px; }
 .extra .sheet { padding: 6px 16px; }
-.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; border-top: 2px solid var(--series-1); }
-.findings p { padding: 14px 0 0; color: var(--text-secondary); }
-.findings strong { display: block; color: var(--text-primary); font: 600 17px/1.3 var(--display); margin-bottom: 4px; }
+.findings { counter-reset: finding; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 0 16px; }
+.findings p { counter-increment: finding; position: relative; margin: 0; max-width: none; padding: 14px 0 14px 46px; color: var(--text-secondary); border-top: 1px solid var(--grid); }
+.findings p:first-child { border-top: 0; }
+.findings p::before { content: counter(finding); position: absolute; left: 4px; top: 11px; font: 600 24px/1.2 var(--display); color: var(--series-1); }
+.findings strong { display: block; color: var(--text-primary); font: 600 17px/1.3 var(--display); margin-bottom: 3px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
@@ -85,7 +87,7 @@ th { color: var(--text-secondary); font-weight: 500; font-size: 13px; white-spac
 th:first-child, td:first-child { width: 38%; }
 
 /* the groups of other companies, one row each */
-.cols.g, .row.g { grid-template-columns: 280px minmax(140px, 1fr) 112px 148px 124px; }
+.cols.g, .row.g { grid-template-columns: minmax(170px, 280px) minmax(100px, 1fr) 104px 142px 116px; }
 .row.g[aria-pressed="true"] { background: #222222; }
 .row.g[aria-pressed="true"]::before { background: var(--bar); }
 .row.g .name { display: flex; align-items: center; gap: 8px; }
@@ -110,7 +112,8 @@ th:first-child, td:first-child { width: 38%; }
 td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) { .cols.g .ticks span:nth-child(3) { display: none; } }
+@media (max-width: 860px) {
   h1 { font-size: 27px; }
   .cols, .cols.g { grid-template-columns: 1fr 76px 76px; white-space: normal; font-size: 11.5px; line-height: 1.25; }
   .cols .ticks, .cols.g > span:last-child { display: none; }
@@ -130,7 +133,7 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
 <body>
 <div class="viz-root">
 <main>
-  <h1>How fast Nvidia's price moved on the Huang news</h1>
+  <h1>How fast Nvidia priced the Huang news</h1>
   <p class="quiet">Eight moments in November and December 2026, followed minute by minute from an hour before to four hours after, with the market taken out.</p>
 
   <div class="board" id="board">
@@ -145,23 +148,22 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
   <section class="detail" id="detail" aria-live="polite"></section>
 
   <section class="extra">
-    <h2>How it spread to other companies and sectors</h2>
+    <h2>Spread to other stocks</h2>
     <div id="spread" aria-live="polite"></div>
   </section>
   <section class="extra">
-    <h2>The five big events together</h2>
+    <h2>Average spread</h2>
     <div class="sheet" id="overall"></div>
   </section>
 
   <section class="extra">
-    <h2>What it shows</h2>
+    <h2>Conclusion</h2>
     <div class="findings" id="findings">
       <p><strong>Surprises were priced in one to five minutes.</strong> <span id="surprise">The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</span></p>
       <p><strong>Two of the four SEC filing times ran behind the price.</strong> The resignation and the reinstatement moved three to four minutes before the filing. The other two filings moved on time.</p>
       <p><strong>A fast move was not always the final one.</strong> After the resignation the price fell about 5% by the open and recovered it within ten minutes.</p>
     </div>
   </section>
-  <p class="quiet small" id="prices" style="margin-top:28px"></p>
 </main>
 </div>
 <script>
@@ -201,8 +203,8 @@ function spark(e) {
   return svg;
 }
 
-// phones get charts drawn at their own size, so the axis text stays readable
-const PHONE = window.matchMedia("(max-width: 760px)"), narrow = () => PHONE.matches;
+// charts are drawn at the width of the screen, so the axis text stays the same readable size
+const chartW = () => Math.max(300, Math.min(1000, document.documentElement.clientWidth - 70)), narrow = () => chartW() < 620;
 
 function board() {
   const box = document.getElementById("board");
@@ -219,7 +221,7 @@ function board() {
 
 function chart(e) {
   const c = CTX[e.key], path = e.path_pct, n = path.length;
-  const W = narrow() ? 350 : 1000, H = narrow() ? 280 : 330, L = narrow() ? 38 : 46, R = 16, T = 22, B = 30;
+  const W = chartW(), H = narrow() ? 280 : 330, L = narrow() ? 38 : 46, R = 16, T = 22, B = 30;
   let [lo, hi] = extent(path);
   const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
   const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
@@ -286,7 +288,7 @@ function detail() {
   }
   box.append(facts);
   const sheet = html("div", "sheet"); sheet.append(chart(e)); box.append(sheet);
-  const notes = [e.note, c.lead_in_bars === 0 ? "No trade is stored in the hour before." : "", e.resolution === "1 minute" ? "" : `Read from ${e.resolution} bars.`].filter(Boolean);
+  const notes = [e.note === "No earlier report found." ? "" : e.note, c.lead_in_bars === 0 ? "No trade is stored in the hour before." : "", e.resolution === "1 minute" ? "" : `Read from ${e.resolution} bars.`].filter(Boolean);
   if (notes.length) { const p = html("p", "quiet small", notes.join(" ")); p.style.marginTop = "10px"; box.append(p); }
 }
 
@@ -329,7 +331,7 @@ function groupChart(e) {
   const series = [{name: "NVDA", color: "var(--series-1)", path: e.source.path_pct, width: 2.5},
     ...(group ? [{name: `${group}, average`, color, path: e.groups[group].path_pct, width: 2.5}, ...members]
       : GROUP_NAMES.map((g, i) => ({name: g, color: GROUP_COLORS[i], path: e.groups[g].path_pct, width: 1.75})))];
-  const n = e.clock.length, W = narrow() ? 350 : 1000, H = narrow() ? 300 : 360, L = narrow() ? 38 : 46, R = group ? (narrow() ? 40 : 52) : 16, T = 22, B = 30;
+  const n = e.clock.length, W = chartW(), H = narrow() ? 300 : 360, L = narrow() ? 38 : 46, R = group ? (narrow() ? 40 : 52) : 16, T = 22, B = 30;
   let [lo, hi] = extent(series.flatMap((k) => k.path));
   const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
   const x = (i) => L + i / (n - 1) * (W - L - R), y = (p) => T + (hi - p) / (hi - lo) * (H - T - B);
@@ -385,7 +387,7 @@ function spread() {
   const r = group ? e.groups[group] : null, used = group ? r.used : [];
   const most = used.length ? used.reduce((a, t) => Math.abs(e.tickers[t].soon) > Math.abs(e.tickers[a].soon) ? t : a) : null;
   const head = html("div", "grouphead");
-  head.append(html("h3", "", group || "All five groups"));
+  head.append(html("h3", "", group || "All groups"));
   head.append(html("p", "quiet", !group ? "Each group's average move. Pick a group above to see its companies."
     : `Average of ${used.length === r.of ? (group === "Other sectors" ? `${r.of} sector funds` : used.join(", ")) : `the ${used.length} of ${r.of} that traded enough: ${used.join(", ")}`}.`));
   const facts = html("div", "facts");
@@ -438,7 +440,7 @@ function overall() {
     box.append(row); });
 }
 overall();
-PHONE.addEventListener("change", () => { detail(); spread(); });
+{ let drawn = chartW(), wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (chartW() !== drawn) { drawn = chartW(); detail(); spread(); } }, 120); }); }
 function spreadFindings() {
   const box = document.getElementById("findings"), set = SET(), soon = set.soon_minutes;
   for (const old of box.querySelectorAll(".spreads")) old.remove();
@@ -451,7 +453,6 @@ function spreadFindings() {
     const p = html("p", "spreads"); p.append(html("strong", "", lead), document.createTextNode(text)); box.append(p); }
 }
 spreadFindings();
-if (CONTEXT.price_source) document.getElementById("prices").textContent = `Prices: ${CONTEXT.price_source}, with pre-market and after-hours trading.`;
 { const c = CTX.reinstatement; if (c && !missing(c.minute)) document.getElementById("surprise").textContent = `The reinstatement moved ${pct(c.minute).slice(1)} in a single minute and ${pct(c.sharpest).slice(1)} within five.`; }
 board();
 detail();
