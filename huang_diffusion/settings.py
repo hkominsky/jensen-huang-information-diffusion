@@ -12,6 +12,7 @@ TEMPLATE_PATH = ROOT / "report" / "template.html"
 REPORT_PATH = ROOT / "report" / "index.html"
 SPILLOVER_PATH = ROOT / "results" / "spillover.json"
 MINUTE_PATH = ROOT / "results" / "case-huang-minute.json"
+SIGNIFICANCE_PATH = ROOT / "results" / "significance.json"
 
 NY = "America/New_York"
 DAY_OPEN = time(4, 0)  # pre-market opens
