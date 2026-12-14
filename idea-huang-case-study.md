@@ -316,3 +316,65 @@ was chosen after the outcome and is a description. One minute is easier for a si
 create than five: the ouster report's -5.5% is the minute flagged above, and the late-filing
 notice's largest minute (+1.5%) came over three hours after the filing.
 
+
+2026-12-14, formal tests of the ordinary-window comparison. An addition; no reading is changed.
+The comparison above gave, for each event, the share of ordinary windows that moved as much, and
+the README read five of the eight as standing out by eye. `huang_diffusion/significance.py`
+(`results/significance.json`) turns that into tests. Like the comparison, they were chosen after
+the outcome.
+
+- Randomization test. The null is that an event window is one more draw from the ordinary
+  windows, so its p-value is (1 + ordinary windows at least as large) / (1 + ordinary windows).
+  The smallest possible value is 1/1,272 = 0.0008 on Polygon's 1-minute bars (1,271 windows) and
+  1/1,087 = 0.0009 on Yahoo's (1,086).
+- Picking the measure afterwards is paid for. Each event is judged on the smallest of its three
+  p-values, and that is set against the smallest of the three for every ordinary window.
+- Eight events, so the eight resulting p-values are corrected with Holm's method (any false
+  finding held to 5%) and with Benjamini-Hochberg (the share of false findings held to 5%). The
+  two agree on every basis.
+- Market taken out two ways: NVDA minus SPY, as published, and a market model, NVDA's log price
+  less alpha and beta times SPY's. Alpha and beta come from a least-squares fit of 5-minute
+  returns, regular session, outside the event windows (beta 2.11, alpha -0.006% per 5 minutes, on
+  the 1-minute bars).
+- A z-test on the signed four-hour move, scaled by the standard deviation of ordinary windows.
+  6.5% of ordinary windows lie beyond 1.96, not 5%, so its normal p-values are a little too small.
+- Each test is also run with the events read from prices with reverting prints replaced, as the
+  ordinary windows are. No figure changes: the one such print in an event window (the ouster
+  report, 04:07) is outside its sharpest five minutes.
+
+P-values on 1-minute bars with the market model, and the Holm figure on the published basis
+(Yahoo's bars, NVDA minus SPY):
+
+| Event | Four hours | Sharpest 5 minutes | First 30 minutes | Most unusual of the three | After Holm | Four-hour z | Published basis, after Holm |
+|---|---|---|---|---|---|---|---|
+| Affair confirmed (weekend) | 0.0008 | 0.0008 | 0.0008 | 0.0008 | 0.0063 | -4.9 | 0.0074 |
+| Report of the ouster | 0.416 | 0.0008 | 0.024 | 0.0008 | 0.0063 | +0.8 | 0.188 |
+| Resignation announced | 0.025 | 0.0008 | 0.0016 | 0.0008 | 0.0063 | +2.4 | 0.0074 |
+| Reinstated | 0.0008 | 0.0008 | 0.0008 | 0.0008 | 0.0063 | +3.1 | 0.0074 |
+| Senate hearing | 0.987 | 0.413 | 0.255 | 0.507 | 0.616 | +0.0 | 0.622 |
+| Report of the late filing | 0.436 | 0.093 | 0.020 | 0.051 | 0.167 | -0.7 | 0.156 |
+| Late-filing notice | 0.184 | 0.181 | 0.136 | 0.308 | 0.616 | -1.3 | 0.622 |
+| Quarterly report filed | 0.180 | 0.016 | 0.083 | 0.042 | 0.167 | +1.4 | 0.254 |
+
+What it says:
+
+- Four events survive the correction: the confirmed affair, the ouster report, the resignation and
+  the reinstatement. The ouster report survives only on 1-minute bars. On Yahoo's bars its window
+  is read at 5 minutes, its most unusual size has p = 0.047, and it does not survive (0.188).
+- The "fifth" is not settled. Before the correction, five or six events clear 5% depending on the
+  bars and the adjustment, and which one is fifth changes. It is the late-filing report on the
+  published basis (0.031) and the quarterly report with the market model on 1-minute bars (0.042,
+  with the late-filing report at 0.051). Neither survives Holm. The README's "five of the eight"
+  is better read as four, with one or two at the edge.
+- The Senate hearing and the late-filing notice are ordinary on every basis.
+- Five or more of eight clearing 5% by chance would happen with probability 1.5e-5 if the eight
+  were independent draws from the ordinary windows.
+- Using only windows that do not overlap (66 on 1-minute bars) gives independent draws, but the
+  smallest possible p is then 0.015, too coarse to survive a correction for eight events. The four
+  events above all reach that floor.
+
+Limits of the tests: the null treats an event window as exchangeable with ordinary windows from the
+same four or five weeks. Seven of the eight begin in pre-market or after-hours trading, which is
+thinner than the average ordinary window, so the tests lean toward finding a difference. The
+events were picked because they were news, so the binomial figure says little beyond the four
+individual results.

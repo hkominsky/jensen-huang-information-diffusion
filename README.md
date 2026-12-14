@@ -38,6 +38,17 @@ after, including pre-market and after-hours trading, with the overall market tak
   notice and the quarterly report are not unusual in size; what marks them is that the move
   starts in the minute of the filing. The Senate hearing looks like any other morning. The chart
   page shows the comparison beside each event.
+- **Tested formally, four of the eight hold up.** Also added after the results were seen
+  (`huang_diffusion/significance.py`). Each event window is treated as one more draw from the
+  ordinary windows (a randomization test). Its most unusual of the three sizes is set against
+  the most unusual size of every ordinary window, so choosing the measure afterwards is paid for,
+  and the eight p-values are corrected for multiple testing with Holm's method. On 1-minute bars,
+  with a market model fitted outside the events (beta 2.1), the confirmed affair, the ouster
+  report, the resignation and the reinstatement each have p = 0.0008, the smallest possible, and
+  0.006 after the correction. The quarterly report (0.04) and the report of the late filing
+  (0.05) sit at the edge of 5% and do not survive the correction. The fifth that "stands out"
+  above is one of these two, depending on the bars and how the market is taken out. The ouster
+  report survives only on 1-minute bars. The tables are in the record.
 
 Eight events describe themselves and nothing more. This says nothing about how fast prices absorb
 news in general.
@@ -78,6 +89,7 @@ price was read, with the outcome and later changes as dated amendments.
 | `huang_diffusion/events.json` | The events and their timestamps |
 | `huang_diffusion/measure.py` | The measurement; writes `results/case-huang.json` |
 | `huang_diffusion/context.py` | The ordinary-window comparison and the notes on each window, added after the outcome; writes `results/context.json` |
+| `huang_diffusion/significance.py` | Formal tests of each event against the ordinary windows, added after the outcome; writes `results/significance.json` |
 | `huang_diffusion/spillover.py` | How the move reached other companies and sectors; writes `results/spillover.json` |
 | `huang_diffusion/report.py` | Builds `report/index.html` from the three result files and `report/template.html` |
 | `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
@@ -106,6 +118,7 @@ python -m venv .venv
 | `python -m huang_diffusion.capture` | Store the minute bars Yahoo still serves for NVDA, SPY, QQQ, SMH, AMD and the 29 tickers of the spillover study. Exits 1 if a ticker failed or the newest bar is more than 10 days old |
 | `python -m huang_diffusion.measure` | Measure every event and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.context` | Measure the ordinary windows and rebuild the chart page (needs the stored prices). With Polygon bars stored, also writes the 1-minute measurements the page shows |
+| `python -m huang_diffusion.significance` | Run the formal tests on Yahoo's bars and, if stored, Polygon's (needs the stored prices) |
 | `python -m huang_diffusion.polygon` | Store Polygon.io 1-minute bars for the 34 tickers (needs a free key in `data/polygon_key.txt`) |
 | `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.report` | Rebuild the chart page from the three result files alone |
@@ -148,5 +161,8 @@ GitHub Actions runs the same four on every push (`.github/workflows/checks.yml`)
   from the ordinary windows and counted, not deleted from the store.
 - The ordinary windows come from 20 trading days in the same turbulent weeks and overlap each
   other, so the shares are rough.
+- The formal tests assume an event window is like an ordinary one from the same weeks. Seven of
+  the eight events begin in thin pre-market or after-hours trading, so the tests lean toward
+  finding a difference.
 - The prices are not published, so nobody without the stored file can rerun the measurement.
 - Research only. Nothing here is a trading signal.
