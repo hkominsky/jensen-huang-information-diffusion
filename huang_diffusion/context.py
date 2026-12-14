@@ -17,6 +17,7 @@ reads the same stored bars and writes ``results/context.json``:
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -114,15 +115,24 @@ def larger_share(ordinary: np.ndarray, size: float) -> float:
     return float(np.mean(ordinary >= abs(size)))
 
 
-def usual_sensitivity(stock: np.ndarray, market: np.ndarray, local: pd.DatetimeIndex, taken: np.ndarray) -> float:
-    """How far the stock usually moves for a 1% move in the market (its beta): the slope of its
-    5-minute returns on the market's, regular session only, outside the event windows."""
+def market_model(
+    stock: np.ndarray, market: np.ndarray, local: pd.DatetimeIndex, taken: np.ndarray
+) -> tuple[float, float]:
+    """Intercept and slope of the stock's 5-minute log returns on the market's, regular session
+    only, outside the event windows: the alpha (per 5 minutes) and beta of a market model."""
     minute = np.asarray(local.hour * 60 + local.minute)
     at = np.flatnonzero((minute >= REGULAR[0] + SPAN) & (minute < REGULAR[1]) & (minute % SPAN == SPAN - 1))
     own = np.log(stock[at] / stock[at - SPAN])
     other = np.log(market[at] / market[at - SPAN])
     keep = ~taken[at] & np.isfinite(own) & np.isfinite(other)
-    return float(np.polyfit(other[keep], own[keep], 1)[0])
+    slope, intercept = np.polyfit(other[keep], own[keep], 1)
+    return float(intercept), float(slope)
+
+
+def usual_sensitivity(stock: np.ndarray, market: np.ndarray, local: pd.DatetimeIndex, taken: np.ndarray) -> float:
+    """How far the stock usually moves for a 1% move in the market (its beta): the slope of its
+    5-minute returns on the market's, regular session only, outside the event windows."""
+    return market_model(stock, market, local, taken)[1]
 
 
 def without_stock(stock_move: float, market_move: float, weight: float = NVDA_WEIGHT) -> float:
@@ -135,20 +145,32 @@ def rounded(value: float) -> float | None:
     return None if not np.isfinite(value) else round(float(value), 6)
 
 
-def build(
+@dataclass(frozen=True)
+class Prepared:
+    """NVDA and SPY on one trading clock, with the event windows marked."""
+
+    bars: measure.Stored
+    grid: pd.DatetimeIndex  # every trading minute up to the last day, UTC
+    local: pd.DatetimeIndex  # the same minutes, New York time
+    raw: dict[str, np.ndarray]  # prices as stored
+    clean: dict[str, np.ndarray]  # prices with reverting prints replaced
+    removed: dict[str, int]  # how many prints were replaced
+    zeros: list[int]  # each event's minute 0 on the grid
+    taken: np.ndarray  # True for every minute inside an event window
+    first: int  # first grid minute that ordinary windows may use
+
+
+def prepare(
     events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAST_DAY, minute_table: str | None = None
-) -> dict[str, Any]:
-    """Everything written to ``results/context.json``, or the same from one table of 1-minute bars."""
+) -> Prepared:
+    """Read the stored bars and lay them on the trading clock that ``build`` measures on."""
     bars = measure.stored(db, minute_table)
     days = [d for d in bars.days if d <= last_day]
     grid = measure.trading_minutes(days, bars.early)
-    local = grid.tz_convert(NY)
     raw = {t: measure.on_grid(bars.closes[t], grid) for t in (measure.STOCK, measure.MARKET)}
     clean, removed = {}, {}
     for ticker, prices in raw.items():
         clean[ticker], removed[ticker] = without_prints(prices, grid)
-    logs = {t: np.log(raw[t]) for t in raw}
-
     zeros = []
     taken = np.zeros(len(grid), dtype=bool)
     for event in events:
@@ -156,9 +178,29 @@ def build(
         zero = int(grid.searchsorted(t0.tz_convert("UTC").floor("min")))
         zeros.append(zero)
         taken[zero - measure.BEFORE : zero + measure.AFTER] = True
+    return Prepared(
+        bars=bars,
+        grid=grid,
+        local=grid.tz_convert(NY),
+        raw=raw,
+        clean=clean,
+        removed=removed,
+        zeros=zeros,
+        taken=taken,
+        first=int(grid.searchsorted(bars.one_min_from)),
+    )
+
+
+def build(
+    events: list[dict[str, str]], db: Path = DB_PATH, last_day: date = LAST_DAY, minute_table: str | None = None
+) -> dict[str, Any]:
+    """Everything written to ``results/context.json``, or the same from one table of 1-minute bars."""
+    p = prepare(events, db, last_day, minute_table)
+    bars, grid, local, raw, clean, removed = p.bars, p.grid, p.local, p.raw, p.clean, p.removed
+    zeros, taken, first = p.zeros, p.taken, p.first
+    logs = {t: np.log(raw[t]) for t in raw}
 
     adjusted = np.log(clean[measure.STOCK]) - np.log(clean[measure.MARKET])
-    first = int(grid.searchsorted(bars.one_min_from))
     ordinary = ordinary_windows(adjusted, taken, first)
     apart = ordinary_windows(adjusted, taken, first, step=measure.BEFORE + measure.AFTER)
     beta = usual_sensitivity(clean[measure.STOCK], clean[measure.MARKET], local, taken)
