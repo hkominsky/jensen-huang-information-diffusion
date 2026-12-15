@@ -112,6 +112,12 @@ th:first-child, td:first-child { width: 38%; }
 td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
 
+/* how the 31 tickers move together */
+.chips { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip .swatch { width: 9px; height: 9px; border-radius: 2px; }
+#clusters td:first-child { width: 22%; }
+
 @media (max-width: 1000px) { .cols.g .ticks span:nth-child(3) { display: none; } }
 @media (max-width: 860px) {
   h1 { font-size: 27px; }
@@ -157,6 +163,22 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
   </section>
 
   <section class="extra">
+    <h2>How the stocks move together</h2>
+    <p class="quiet">Correlations of 5-minute returns in regular hours on the 53 sessions without news, for NVDA and the 30 other tickers.</p>
+    <div class="facts" id="structure-facts"></div>
+    <div class="sheet chart" id="scree"></div>
+  </section>
+  <section class="extra">
+    <h2>Groups the prices draw</h2>
+    <p class="quiet">Clustered after the first component is taken out. Each ticker is colored by the group it was put in by hand.</p>
+    <div class="sheet scroll"><table id="clusters"></table></div>
+  </section>
+  <section class="extra">
+    <h2>On the days of the news</h2>
+    <div class="sheet scroll"><table id="together"></table></div>
+  </section>
+
+  <section class="extra">
     <h2>Conclusion</h2>
     <div class="findings" id="findings">
       <p><strong>Surprises were priced in one to five minutes.</strong> <span id="surprise">The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</span></p>
@@ -170,6 +192,7 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
 const DATA = __DATA__;
 const CONTEXT = __CONTEXT__;
 const SPILL = __SPILLOVER__;
+const STRUCT = __STRUCTURE__;
 const CTX = Object.fromEntries(CONTEXT.events.map((c) => [c.key, c]));
 const BEFORE = 60, SPAN = 5;
 const NS = "http://www.w3.org/2000/svg";
@@ -440,7 +463,7 @@ function overall() {
     box.append(row); });
 }
 overall();
-{ let drawn = chartW(), wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (chartW() !== drawn) { drawn = chartW(); detail(); spread(); } }, 120); }); }
+{ let drawn = chartW(), wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (chartW() !== drawn) { drawn = chartW(); detail(); spread(); screeChart(); } }, 120); }); }
 function spreadFindings() {
   const box = document.getElementById("findings"), set = SET(), soon = set.soon_minutes;
   for (const old of box.querySelectorAll(".spreads")) old.remove();
@@ -453,6 +476,71 @@ function spreadFindings() {
     const p = html("p", "spreads"); p.append(html("strong", "", lead), document.createTextNode(text)); box.append(p); }
 }
 spreadFindings();
+
+// How the 31 tickers move together: principal components, clusters and the news days.
+function screeChart() {
+  const vals = STRUCT.eigenvalues.slice(0, 12), n = vals.length, edge = STRUCT.noise_edge;
+  const W = chartW(), H = narrow() ? 220 : 250, L = narrow() ? 34 : 40, R = 16, T = 18, B = 34;
+  const hi = Math.ceil(Math.max(...vals) / 2) * 2, x = (i) => L + i * (W - L - R) / n, bw = (W - L - R) / n * 0.62;
+  const y = (v) => T + (hi - v) / hi * (H - T - B);
+  const plot = html("div", "plot");
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Eigenvalues of the correlation matrix: ${STRUCT.above_edge} lie above the noise edge of ${edge.toFixed(2)}`});
+  plot.append(svg);
+  for (let v = 0; v <= hi; v += hi > 10 ? 4 : 2) {
+    svg.append(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}));
+    svg.append(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, String(v)));
+  }
+  vals.forEach((v, i) => {
+    const above = v > edge, cx = x(i) + (W - L - R) / n / 2;
+    svg.append(el("rect", {x: cx - bw / 2, y: y(v), width: bw, height: y(0) - y(v), rx: 2, fill: above ? "var(--series-1)" : "var(--axis)"}));
+    if (above) svg.append(el("text", {x: cx, y: y(v) - 6, "text-anchor": "middle", fill: "var(--text-primary)"}, `${Math.round(STRUCT.shares[i] * 100)}%`));
+    svg.append(el("text", {x: cx, y: H - B + 17, "text-anchor": "middle"}, String(i + 1)));
+  });
+  svg.append(el("line", {x1: L, x2: W - R, y1: y(edge), y2: y(edge), stroke: "var(--text-secondary)", "stroke-width": 1, "stroke-dasharray": "4 4"}));
+  svg.append(el("text", {x: W - R, y: y(edge) - 6, "text-anchor": "end"}, `Largest that noise would give: ${edge.toFixed(2)}`));
+  svg.append(el("text", {x: L, y: H - 2}, "Component, largest first. Labels: share of all variance."));
+  const legend = html("div", "legend"); legend.append(html("span", "", "Eigenvalues of the 31 by 31 correlation matrix"));
+  const box = document.getElementById("scree"); box.replaceChildren(legend, plot);
+}
+
+function structure() {
+  const facts = document.getElementById("structure-facts"); facts.replaceChildren();
+  const top = STRUCT.loadings[0].largest.slice(0, 3).map((k) => k.ticker).join(", ");
+  for (const [num, what, note] of [
+    [`${Math.round(STRUCT.shares[0] * 100)}%`, "Of all variance in one component", `Chip and hardware names load most: ${top}`],
+    [`${STRUCT.above_edge} of ${STRUCT.tickers.length}`, "Components above noise", `The rest are no larger than random returns would give`],
+    [STRUCT.adjusted_rand.toFixed(2), "Agreement with the hand-picked groups", "Adjusted Rand index: 1 is the same split, 0 is chance"]]) {
+    const f = html("div", "fact"); f.append(html("span", "figure", num), html("span", "what", what), html("span", "quiet small", note)); facts.append(f);
+  }
+  screeChart();
+
+  const hand = Object.fromEntries(GROUP_NAMES.flatMap((g, i) => SPILL.groups[g].map((t) => [t, i])));
+  const chip = (t) => { const c = html("span", "chip"); c.append(swatch(t in hand ? GROUP_COLORS[hand[t]] : "var(--series-1)"), document.createTextNode(t)); return c; };
+  // a cluster is named for the hand-picked groups that make up at least a third of it
+  const named = (members) => members.includes("NVDA") ? "NVDA and loose ties"
+    : GROUP_NAMES.filter((g) => members.filter((t) => SPILL.groups[g].includes(t)).length * 3 >= members.length).join(" and ").replace(/ and C/g, " and c");
+  const strongest = (members) => Math.max(...members.map((t) => STRUCT.strongest_link[t].residual_corr));
+  const t = document.getElementById("clusters"); t.replaceChildren();
+  table(t, [["Cluster", ""], ["Members", ""], ["Strongest Tie", "r"]], STRUCT.clusters.map((members) => {
+    const chips = html("span", "chips"); chips.append(...members.map(chip));
+    return [named(members), chips, strongest(members).toFixed(2)];
+  }));
+  const legend = html("div", "legend"); legend.style.margin = "10px 0 6px";
+  legend.append(keyed("NVDA", "var(--series-1)"), ...GROUP_NAMES.map((g, i) => keyed(g, GROUP_COLORS[i])));
+  t.after(legend);
+
+  const ord = (p) => { const k = Math.round(p), s = k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th"; return `${k}${s}`; };
+  const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${MONTHS[m - 1]} ${d}`; };
+  const g = document.getElementById("together"); g.replaceChildren();
+  table(g, [["Event", ""], ["Session", ""], ["How Tightly All 31 Moved", "r"], ["NVDA's Tie To The Rest", "r"]],
+    STRUCT.events.map((e) => [e.title, day(e.session), `${ord(e.absorption_percentile)} percentile`, `${ord(e.nvda_corr_percentile)} percentile`]));
+  const note = html("p", "quiet small", `Each news day against the 53 days without news. How tightly all 31 moved: the first component's share of that day's variance (median ${Math.round(STRUCT.ordinary_median.absorption * 100)}%). NVDA's tie: its average correlation with the other 30 that day (median ${STRUCT.ordinary_median.nvda_corr.toFixed(2)}). The ouster report came after the close, so it shares a day with the resignation.`);
+  note.style.margin = "10px 0 8px"; g.after(note);
+  const f = html("p", "spreads");
+  f.append(html("strong", "", "The prices draw three of the five groups and merge the other two."), document.createTextNode(`One component carries ${Math.round(STRUCT.shares[0] * 100)}% of all movement. With it taken out, chip designers and chip makers form one block; hardware partners, customers and sector funds stand as picked. NVDA has no strong tie of its own beyond that component.`));
+  document.getElementById("findings").append(f);
+}
+structure();
 { const c = CTX.reinstatement; if (c && !missing(c.minute)) document.getElementById("surprise").textContent = `The reinstatement moved ${pct(c.minute).slice(1)} in a single minute and ${pct(c.sharpest).slice(1)} within five.`; }
 board();
 detail();

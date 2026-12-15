@@ -7,23 +7,27 @@ import pytest
 from huang_diffusion import report
 from huang_diffusion.settings import CONTEXT_PATH, MINUTE_PATH, REPORT_PATH, RESULTS_PATH, TEMPLATE_PATH
 
-TEMPLATE = "<script>const DATA = __DATA__; const CONTEXT = __CONTEXT__; const SPILLOVER = __SPILLOVER__;</script>"
+TEMPLATE = (
+    "<script>const DATA = __DATA__; const CONTEXT = __CONTEXT__; const SPILLOVER = __SPILLOVER__; "
+    "const S = __STRUCTURE__;</script>"
+)
 
 
 def test_render_places_the_results_and_the_context_in_the_template():
-    page = report.render([{"key": "a", "move": 0.5}], {"windows": 3}, {"reading": "mixed"}, TEMPLATE)
+    page = report.render([{"key": "a", "move": 0.5}], {"windows": 3}, {"reading": "mixed"}, {"above_edge": 3}, TEMPLATE)
     assert page == (
         '<script>const DATA = [{"key":"a","move":0.5}]; const CONTEXT = {"windows":3}; '
-        'const SPILLOVER = {"reading":"mixed"};</script>'
+        'const SPILLOVER = {"reading":"mixed"}; const S = {"above_edge":3};</script>'
     )
 
 
 @pytest.mark.parametrize(
-    "template", ["<p>no placeholder</p>", "__DATA__ __CONTEXT__", "__DATA__ __DATA__ __CONTEXT__ __SPILLOVER__"]
+    "template",
+    ["<p>no placeholder</p>", "__DATA__ __CONTEXT__", "__DATA__ __DATA__ __CONTEXT__ __SPILLOVER__ __STRUCTURE__"],
 )
 def test_render_refuses_a_template_without_each_placeholder_once(template):
     with pytest.raises(ValueError, match="exactly once"):
-        report.render([], {}, {}, template)
+        report.render([], {}, {}, {}, template)
 
 
 def test_the_committed_page_matches_the_committed_results():
