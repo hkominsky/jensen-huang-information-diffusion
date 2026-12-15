@@ -169,3 +169,63 @@ its outcome above rest, stay in `results/spillover.json` beside the 1-minute one
 file and the chart page now say "Chip makers" for "Chip makers and equipment", "Hardware partners"
 for "AI hardware partners" and "Customers" for "Big customers". The tickers in each group are the
 same, and the record above keeps the names it was written with.
+
+2026-12-15, how the 31 tickers move together. An addition, written before any of its figures was
+computed. No reading above is changed. Asked for by Hugh: principal component analysis and
+correlation clustering on NVDA and the 30 related tickers, to see how many common forces drive
+them, whether the five groups above are the ones the prices themselves draw, and whether the Huang
+news changed how tightly they move together. Code in `huang_diffusion/structure.py`, results in
+`results/structure.json`, shown on the chart page.
+
+- Prices: Yahoo Finance 5-minute bars, regular hours only (09:30 to 16:00), when every one of the
+  31 tickers trades; stored coverage there is 99.3% or more for each. Sessions 2026-09-18 to
+  2026-12-11 (60). Returns are 5-minute log returns within a session (the overnight return into
+  the first bar is dropped), on the last close carried through a bar with no trade, after the same
+  bad-print rule as above.
+- Event sessions: the first regular session at or after each of the eight timestamps: 11-09,
+  11-12, 11-23, 12-03, 12-04, 12-07, 12-10 (seven, since the ouster report and the resignation
+  share 11-12). Every other session is ordinary (53).
+- Principal components: the 31 by 31 correlation matrix of the ordinary sessions' returns, split
+  into eigenvalues and eigenvectors. Reported: each component's share of the total variance, the
+  largest loadings of the first three, and how many eigenvalues lie above the Marchenko-Pastur
+  edge (1 + sqrt(31 / T))^2, the largest eigenvalue that pure noise of this size would give.
+- Clusters: the first component (the market) is taken out and the rest rescaled to a residual
+  correlation matrix, whose entries can be negative. That signed graph is split by spectral
+  clustering with the signed Laplacian (degree from absolute weights; Kunegis et al., 2010,
+  and Gallier's notes on signed graphs): the eigenvectors of its five smallest eigenvalues, rows
+  scaled to length 1, grouped by k-means (k = 5, to match the five groups, 50 fixed-seed starts,
+  the tightest kept). NVDA is clustered with the rest. Agreement with the five groups is the
+  adjusted Rand index over the 30 related tickers (1 is the same split, about 0 is chance).
+- The news: for each of the 60 sessions, the first component's share of variance in that
+  session's own correlation matrix (the absorption ratio), and NVDA's average correlation with
+  the other 30. Each event session is placed as a percentile of the 53 ordinary sessions.
+- A description, not a test: there is no hold-back and nothing is traded.
+
+2026-12-15, two corrections made on the first run, before any figure was written up. (1) The
+count: the groups hold 30 tickers, not 29, so the matrix is 31 by 31 with NVDA; the text above is
+corrected. (2) The clustering: with Lloyd's k-means steps alone, the tightest of 50 starts was a
+different split for different seeds, because the five-dimensional embedding has many local minima
+of nearly the same cost. Each start now also moves one ticker at a time to another cluster while
+that lowers the within-cluster sum of squares; with that, ten different seeds gave the same split.
+The principal components and the event readings did not change.
+
+2026-12-15, outcome. Figures in `results/structure.json`; 4,045 returns on 53 ordinary sessions.
+
+- Three components stand out from noise: eigenvalues 13.4, 4.0 and 2.1 lie above the noise edge
+  of 1.18, and the fourth (0.99) does not. The first explains 43% of the variance and is the AI
+  trade more than the whole market: every chip and hardware name, NVDA included, loads 0.19 to
+  0.24 on it, the sector funds 0.18 or less (XLP slightly negative). The second sets the sector
+  funds against the chip and hardware names, and the third sets the big platform companies (META,
+  GOOGL, AMZN, XLC, MSFT) against the rest. The record above calls the first component "the
+  market"; it is this AI-trade component that is taken out before clustering.
+- With the first component taken out, the prices draw three of the five hand-picked groups and merge the other two: one semiconductor
+  block (chip designers and chip makers together: AMD, INTC, MRVL, MU, TSM, ASML, AMAT, LRCX,
+  KLAC), the hardware partners (SMCI, DELL, ANET, VRT), the platform companies with XLC, and the
+  sector funds. The fifth cluster is NVDA with AVGO, QCOM, ORCL and XLE: tickers whose strongest
+  remaining correlation with any other is 0.16 or less, so it gathers what has no strong tie rather
+  than a group of its own. Adjusted Rand index against the five groups: 0.58.
+- The news did not make the 31 move as one by much. On the seven event sessions the first
+  component's share was at the 40th to 96th percentile of ordinary sessions, highest on the day
+  after the quarterly report. NVDA's average correlation with the other 30 was low on the first
+  three days of the story (21st to 26th percentile: it moved on its own news) and high on the
+  sessions of the delay report and after the quarterly report (85th and 93rd).
