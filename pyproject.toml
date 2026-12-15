@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy>=1.11", "pandas-stubs>=2.2", "pytest>=8", "ruff>=0.6"]
+dev = ["mypy>=1.11", "pandas-stubs>=2.2", "pytest>=8", "ruff>=0.6", "scikit-learn>=1.5", "scipy>=1.14"]
 
 [tool.setuptools.packages.find]
 include = ["huang_diffusion*"]
