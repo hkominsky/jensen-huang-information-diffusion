@@ -8,7 +8,7 @@ him, the resignation, the reinstatement, a Senate hearing, and three steps of a 
 filing. For each one the price is followed minute by minute from an hour before to four hours
 after, including pre-market and after-hours trading, with the overall market taken out.
 
-**Open `report/index.html` in a browser for the charts.**
+**[See the charts](https://hughkominsky.com/jensen-huang-information-diffusion/)**, or open `report/index.html` in a browser.
 
 ## What it found
 
