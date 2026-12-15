@@ -239,13 +239,18 @@ def load_logs(days: list[date], grid: pd.DatetimeIndex, db: Path = DB_PATH) -> n
     return np.column_stack(columns)
 
 
-def build(events: list[dict[str, str]], db: Path = DB_PATH) -> dict[str, Any]:
-    """Everything in ``results/structure.json``."""
+def stored_sessions(db: Path = DB_PATH) -> tuple[list[date], set[date]]:
+    """The study's trading days, read from the market's own stored bars, and the half-days."""
     with closing(sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)) as con:
         market = spillover.load(con, TABLES["5m"], measure.MARKET)
     local = pd.DatetimeIndex(market.index).tz_convert(NY)
     days = [d for d in sorted(set(local.date)) if FIRST <= d <= LAST]
-    half_days = measure.early_close_days(market.to_frame())
+    return days, measure.early_close_days(market.to_frame())
+
+
+def build(events: list[dict[str, str]], db: Path = DB_PATH) -> dict[str, Any]:
+    """Everything in ``results/structure.json``."""
+    days, half_days = stored_sessions(db)
     grid, labels = session_grid(days, half_days)
     returns, sessions = session_returns(load_logs(days, grid, db), labels)
     if not np.isfinite(returns).all():

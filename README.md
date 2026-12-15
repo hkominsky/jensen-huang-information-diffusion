@@ -95,7 +95,14 @@ it into eigenvalues and eigenvectors.
   the other 30 was in the 21st to 26th percentile of ordinary days on the first three days of the
   story, and the 85th and 93rd on the late-filing report and the delayed quarterly report.
 
-The clustering, eigendecomposition, k-means and adjusted Rand index are written with NumPy alone.
+The clustering and the adjusted Rand index are written by hand on NumPy, and the tests check them
+against SciPy and scikit-learn: the components match scikit-learn's PCA, the index matches its
+`adjusted_rand_score`, and its `KMeans` with 500 starts finds no tighter split of these tickers.
+
+The prices behind this are close to complete. `huang_diffusion/coverage.sql` counts, with window
+functions, each ticker's stored share of the bars that should exist, its least complete session and
+its longest gap. No ticker is missing more than 2 of 4,644 bars.
+
 The rule is the dated amendment of 2026-12-15 in `idea-huang-spillover.md`.
 
 ## The record
@@ -115,6 +122,7 @@ price was read, with the outcome and later changes as dated amendments.
 | `huang_diffusion/significance.py` | Formal tests of each event against the ordinary windows, added after the outcome; writes `results/significance.json` |
 | `huang_diffusion/spillover.py` | How the move reached other companies and sectors; writes `results/spillover.json` |
 | `huang_diffusion/structure.py` | Principal components and clusters of the 31 tickers' returns, and each news day against ordinary days; writes `results/structure.json` |
+| `huang_diffusion/coverage.py`, `coverage.sql` | How completely the regular-hours bars are stored, counted in SQL; writes `results/coverage.json` |
 | `huang_diffusion/report.py` | Builds `report/index.html` from the result files and `report/template.html` |
 | `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
 | `huang_diffusion/settings.py` | Paths and trading hours shared by the above |
@@ -146,6 +154,7 @@ python -m venv .venv
 | `python -m huang_diffusion.polygon` | Store Polygon.io 1-minute bars for the 34 tickers (needs a free key in `data/polygon_key.txt`) |
 | `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.structure` | Principal components and clusters of the 31 tickers, and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.coverage` | Count missing regular-hours bars per ticker (needs the stored prices) |
 | `python -m huang_diffusion.report` | Rebuild the chart page from the result files alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading

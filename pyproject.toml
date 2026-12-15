@@ -20,7 +20,7 @@ dev = ["mypy>=1.11", "pandas-stubs>=2.2", "pytest>=8", "ruff>=0.6", "scikit-lear
 include = ["huang_diffusion*"]
 
 [tool.setuptools.package-data]
-huang_diffusion = ["events.json"]
+huang_diffusion = ["events.json", "coverage.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

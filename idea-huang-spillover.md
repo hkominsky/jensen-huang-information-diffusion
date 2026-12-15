@@ -229,3 +229,8 @@ The principal components and the event readings did not change.
   after the quarterly report. NVDA's average correlation with the other 30 was low on the first
   three days of the story (21st to 26th percentile: it moved on its own news) and high on the
   sessions of the delay report and after the quarterly report (85th and 93rd).
+
+2026-12-15, stored coverage recounted. No reading is changed. The "99.3% or more" above expected
+bars on the afternoon of the 11-27 half-day, when the market was shut. Counted against the bars that
+should exist (`huang_diffusion/coverage.sql`), no ticker is missing more than 2 of 4,644, all of them
+on 11-27.

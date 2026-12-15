@@ -1,0 +1,348 @@
+{
+ "bar_minutes": 5,
+ "sessions": 60,
+ "first": "2026-09-18",
+ "last": "2026-12-11",
+ "tickers": [
+  {
+   "ticker": "ANET",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "DELL",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "ORCL",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "SPY",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "TSM",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "VRT",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLB",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLC",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLE",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLF",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLI",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLP",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLRE",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLU",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLV",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "XLY",
+   "expected": 4644,
+   "stored": 4642,
+   "share": 0.9996,
+   "worst_session": "2026-11-27",
+   "worst_share": 0.9524,
+   "longest_gap_bars": 2,
+   "longest_gap_start": "2026-11-27 12:50"
+  },
+  {
+   "ticker": "AMAT",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "AMD",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "AMZN",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "ASML",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "AVGO",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "GOOGL",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "INTC",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "KLAC",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "LRCX",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "META",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "MRVL",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "MSFT",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "MU",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "NVDA",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "QCOM",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "QQQ",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "SMCI",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  },
+  {
+   "ticker": "SMH",
+   "expected": 4644,
+   "stored": 4644,
+   "share": 1.0,
+   "worst_session": "2026-09-18",
+   "worst_share": 1.0,
+   "longest_gap_bars": 0,
+   "longest_gap_start": null
+  }
+ ]
+}
