@@ -75,6 +75,29 @@ customers, and ten sector funds for the rest of the market.
 It is the lower half of the same chart page, `report/index.html`. The rule and the outcome are in
 `idea-huang-spillover.md`; `python -m huang_diffusion.spillover` reruns it from the stored bars.
 
+## How the stocks move together
+
+`huang_diffusion/structure.py` takes the correlation matrix of 5-minute returns for NVDA and the 30
+other tickers over the 53 regular sessions without news, from 2026-09-18 to 2026-12-11, and splits
+it into eigenvalues and eigenvectors.
+
+- **Three components stand out from noise.** Their eigenvalues (13.4, 4.0, 2.1) lie above the
+  Marchenko-Pastur edge of 1.18, the largest that random returns of this size would give. The
+  first carries 43% of all variance and is the AI trade: every chip and hardware name loads on it
+  about equally, the sector funds far less. The second sets the sector funds against the chip
+  names, and the third sets the big platform companies apart.
+- **The prices draw three of the five groups and merge the other two.** With the first component taken out, what is left
+  is a signed graph, split by spectral clustering with the signed Laplacian and k-means. Chip
+  designers and chip makers form one block, and hardware partners, customers (with XLC) and the
+  sector funds come out as picked. NVDA lands with AVGO, QCOM, ORCL and XLE, the tickers with no
+  remaining correlation above 0.16. Adjusted Rand index against the hand-picked groups: 0.58.
+- **On the news days NVDA first moved alone, then with the rest.** Its average correlation with
+  the other 30 was in the 21st to 26th percentile of ordinary days on the first three days of the
+  story, and the 85th and 93rd on the late-filing report and the delayed quarterly report.
+
+The clustering, eigendecomposition, k-means and adjusted Rand index are written with NumPy alone.
+The rule is the dated amendment of 2026-12-15 in `idea-huang-spillover.md`.
+
 ## The record
 
 `idea-huang-case-study.md` is the source of truth: what would be measured, the timestamp and
@@ -91,7 +114,8 @@ price was read, with the outcome and later changes as dated amendments.
 | `huang_diffusion/context.py` | The ordinary-window comparison and the notes on each window, added after the outcome; writes `results/context.json` |
 | `huang_diffusion/significance.py` | Formal tests of each event against the ordinary windows, added after the outcome; writes `results/significance.json` |
 | `huang_diffusion/spillover.py` | How the move reached other companies and sectors; writes `results/spillover.json` |
-| `huang_diffusion/report.py` | Builds `report/index.html` from the three result files and `report/template.html` |
+| `huang_diffusion/structure.py` | Principal components and clusters of the 31 tickers' returns, and each news day against ordinary days; writes `results/structure.json` |
+| `huang_diffusion/report.py` | Builds `report/index.html` from the result files and `report/template.html` |
 | `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
 | `huang_diffusion/settings.py` | Paths and trading hours shared by the above |
 | `scripts/refresh-bars.ps1` | The scheduled download |
@@ -121,7 +145,8 @@ python -m venv .venv
 | `python -m huang_diffusion.significance` | Run the formal tests on Yahoo's bars and, if stored, Polygon's (needs the stored prices) |
 | `python -m huang_diffusion.polygon` | Store Polygon.io 1-minute bars for the 34 tickers (needs a free key in `data/polygon_key.txt`) |
 | `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
-| `python -m huang_diffusion.report` | Rebuild the chart page from the three result files alone |
+| `python -m huang_diffusion.structure` | Principal components and clusters of the 31 tickers, and rebuild the chart page (needs the stored prices) |
+| `python -m huang_diffusion.report` | Rebuild the chart page from the result files alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
 days. On the machine this was built on, a Windows scheduled task runs `scripts/refresh-bars.ps1`
