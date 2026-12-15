@@ -27,3 +27,27 @@ jobs:
         run: mypy
       - name: Tests
         run: pytest
+
+  # Puts the chart page on GitHub Pages once the checks have passed. The gh-pages branch holds that
+  # one page and no history.
+  publish:
+    needs: checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the chart page
+        run: |
+          mkdir site
+          cp report/index.html site/
+          touch site/.nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan gh-pages
+          git rm -rfq --cached .
+          git --work-tree=site add --all
+          git commit -qm "Chart page from ${GITHUB_SHA::7}"
+          git push --force origin gh-pages
