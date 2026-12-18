@@ -1,0 +1,361 @@
+{
+ "note": "Rule: part 3 of idea-huang-extensions.md.",
+ "names": [
+  "NVDA",
+  "Chip designers",
+  "Chip makers",
+  "Hardware partners",
+  "Customers",
+  "Other sectors"
+ ],
+ "less_market": {
+  "lags": 1,
+  "bars": 35576,
+  "sessions": 470,
+  "r_squared": {
+   "NVDA": 0.00099,
+   "Chip designers": 0.00016,
+   "Chip makers": 0.00039,
+   "Hardware partners": 0.00073,
+   "Customers": 0.00143,
+   "Other sectors": 0.00161
+  },
+  "granger": [
+   {
+    "from": "NVDA",
+    "to": "Chip designers",
+    "f": 0.366,
+    "sum_of_coefficients": 0.007,
+    "p": 0.545443,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Chip makers",
+    "f": 1.799,
+    "sum_of_coefficients": 0.0114,
+    "p": 0.180526,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Hardware partners",
+    "f": 3.766,
+    "sum_of_coefficients": 0.0238,
+    "p": 0.052892,
+    "holm_p": 0.528922
+   },
+   {
+    "from": "NVDA",
+    "to": "Customers",
+    "f": 2.149,
+    "sum_of_coefficients": -0.0068,
+    "p": 0.143316,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Other sectors",
+    "f": 0.103,
+    "sum_of_coefficients": -0.001,
+    "p": 0.748258,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Chip designers",
+    "to": "NVDA",
+    "f": 0.363,
+    "sum_of_coefficients": 0.0067,
+    "p": 0.546946,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Chip makers",
+    "to": "NVDA",
+    "f": 0.003,
+    "sum_of_coefficients": 0.0006,
+    "p": 0.954848,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Hardware partners",
+    "to": "NVDA",
+    "f": 1.14,
+    "sum_of_coefficients": 0.0082,
+    "p": 0.286196,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Customers",
+    "to": "NVDA",
+    "f": 0.223,
+    "sum_of_coefficients": -0.0088,
+    "p": 0.63708,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Other sectors",
+    "to": "NVDA",
+    "f": 0.938,
+    "sum_of_coefficients": -0.0542,
+    "p": 0.333185,
+    "holm_p": 1.0
+   }
+  ],
+  "table": [
+   [
+    63.0,
+    7.43,
+    4.58,
+    5.58,
+    0.1,
+    19.3
+   ],
+   [
+    5.76,
+    48.79,
+    19.8,
+    11.57,
+    0.06,
+    14.01
+   ],
+   [
+    3.99,
+    22.29,
+    54.91,
+    9.3,
+    0.53,
+    8.98
+   ],
+   [
+    5.44,
+    14.52,
+    10.37,
+    61.19,
+    0.19,
+    8.29
+   ],
+   [
+    0.15,
+    0.13,
+    0.83,
+    0.28,
+    85.82,
+    12.79
+   ],
+   [
+    15.0,
+    14.11,
+    8.05,
+    6.65,
+    7.25,
+    48.94
+   ]
+  ],
+  "index": 39.56,
+  "nvda_net": -6.66,
+  "event_days": {
+   "sessions": [
+    "2026-11-09",
+    "2026-11-12",
+    "2026-11-23",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-10"
+   ],
+   "placements": 448,
+   "index": 49.97,
+   "index_usual": [
+    28.82,
+    40.31,
+    55.44
+   ],
+   "index_p": 0.084633,
+   "index_holm_p": 0.084633,
+   "nvda_net": -13.11,
+   "nvda_net_usual": [
+    -11.97,
+    -3.82,
+    4.2
+   ],
+   "nvda_net_p": 0.020045,
+   "nvda_net_holm_p": 0.040089
+  }
+ },
+ "raw_returns": {
+  "lags": 1,
+  "bars": 35576,
+  "sessions": 470,
+  "r_squared": {
+   "NVDA": 0.00135,
+   "Chip designers": 0.00042,
+   "Chip makers": 0.00071,
+   "Hardware partners": 0.00041,
+   "Customers": 0.00174,
+   "Other sectors": 0.00101
+  },
+  "granger": [
+   {
+    "from": "NVDA",
+    "to": "Chip designers",
+    "f": 0.294,
+    "sum_of_coefficients": -0.0062,
+    "p": 0.587667,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Chip makers",
+    "f": 0.13,
+    "sum_of_coefficients": 0.0035,
+    "p": 0.718133,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Hardware partners",
+    "f": 0.217,
+    "sum_of_coefficients": 0.006,
+    "p": 0.641923,
+    "holm_p": 1.0
+   },
+   {
+    "from": "NVDA",
+    "to": "Customers",
+    "f": 4.566,
+    "sum_of_coefficients": -0.0129,
+    "p": 0.033127,
+    "holm_p": 0.331271
+   },
+   {
+    "from": "NVDA",
+    "to": "Other sectors",
+    "f": 0.037,
+    "sum_of_coefficients": 0.0007,
+    "p": 0.84732,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Chip designers",
+    "to": "NVDA",
+    "f": 0.181,
+    "sum_of_coefficients": -0.0057,
+    "p": 0.670326,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Chip makers",
+    "to": "NVDA",
+    "f": 0.572,
+    "sum_of_coefficients": 0.0109,
+    "p": 0.449995,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Hardware partners",
+    "to": "NVDA",
+    "f": 3.745,
+    "sum_of_coefficients": 0.0311,
+    "p": 0.05356,
+    "holm_p": 0.482038
+   },
+   {
+    "from": "Customers",
+    "to": "NVDA",
+    "f": 0.654,
+    "sum_of_coefficients": 0.0148,
+    "p": 0.419001,
+    "holm_p": 1.0
+   },
+   {
+    "from": "Other sectors",
+    "to": "NVDA",
+    "f": 1.155,
+    "sum_of_coefficients": -0.0578,
+    "p": 0.282965,
+    "holm_p": 1.0
+   }
+  ],
+  "table": [
+   [
+    34.91,
+    16.89,
+    14.72,
+    15.09,
+    12.84,
+    5.56
+   ],
+   [
+    14.79,
+    30.57,
+    21.04,
+    17.45,
+    10.65,
+    5.51
+   ],
+   [
+    13.55,
+    22.11,
+    32.11,
+    16.22,
+    9.57,
+    6.44
+   ],
+   [
+    14.08,
+    18.59,
+    16.44,
+    32.57,
+    11.7,
+    6.64
+   ],
+   [
+    13.67,
+    12.95,
+    11.08,
+    13.37,
+    37.18,
+    11.74
+   ],
+   [
+    7.73,
+    8.75,
+    9.73,
+    9.91,
+    15.35,
+    48.54
+   ]
+  ],
+  "index": 64.02,
+  "nvda_net": -1.27,
+  "event_days": {
+   "sessions": [
+    "2026-11-09",
+    "2026-11-12",
+    "2026-11-23",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-10"
+   ],
+   "placements": 448,
+   "index": 64.19,
+   "index_usual": [
+    37.07,
+    57.81,
+    78.87
+   ],
+   "index_p": 0.320713,
+   "index_holm_p": 0.320713,
+   "nvda_net": -13.52,
+   "nvda_net_usual": [
+    -9.85,
+    -2.94,
+    3.71
+   ],
+   "nvda_net_p": 0.002227,
+   "nvda_net_holm_p": 0.004454
+  }
+ }
+}
