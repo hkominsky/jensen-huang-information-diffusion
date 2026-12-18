@@ -181,7 +181,7 @@ td:last-child:not(.r), th:last-child:not(.r) { padding-left: 28px; }
   <section class="extra">
     <h2>Conclusion</h2>
     <div class="findings" id="findings">
-      <p><strong>Surprises were priced in one to five minutes.</strong> <span id="surprise">The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</span></p>
+      <p><strong>The sharpest moves took one to five minutes.</strong> <span id="surprise">The reinstatement moved 14.7% in five minutes, more than half of it in a single minute.</span></p>
       <p><strong>Two of the four SEC filing times ran behind the price.</strong> The resignation and the reinstatement moved three to four minutes before the filing. The other two filings moved on time.</p>
       <p><strong>A fast move was not always the final one.</strong> After the resignation the price fell about 5% by the open and recovered it within ten minutes.</p>
     </div>
@@ -537,7 +537,7 @@ function structure() {
   const note = html("p", "quiet small", `Each news day against the 53 days without news. How tightly all 31 moved: the first component's share of that day's variance (median ${Math.round(STRUCT.ordinary_median.absorption * 100)}%). NVDA's tie: its average correlation with the other 30 that day (median ${STRUCT.ordinary_median.nvda_corr.toFixed(2)}). The ouster report came after the close, so it shares a day with the resignation.`);
   note.style.margin = "10px 0 8px"; g.after(note);
   const f = html("p", "spreads");
-  f.append(html("strong", "", "The prices draw three of the five groups and merge the other two."), document.createTextNode(`One component carries ${Math.round(STRUCT.shares[0] * 100)}% of all movement. With it taken out, chip designers and chip makers form one block; hardware partners, customers and sector funds stand as picked. NVDA has no strong tie of its own beyond that component.`));
+  f.append(html("strong", "", "The prices match the five groups only in part."), document.createTextNode(`One component carries ${Math.round(STRUCT.shares[0] * 100)}% of all movement. With it taken out, chip designers and chip makers form one block; hardware partners come out as picked, customers and sector funds nearly so. NVDA has no strong tie of its own beyond that component.`));
   document.getElementById("findings").append(f);
 }
 structure();
