@@ -1,0 +1,383 @@
+{
+ "note": "Rule: part 1 of idea-huang-extensions.md.",
+ "pre_story": {
+  "first": "2024-12-20",
+  "last": "2026-11-05",
+  "sessions": 470
+ },
+ "beta": {
+  "pre_market": {
+   "beta": 1.614,
+   "error": 0.072
+  },
+  "regular": {
+   "beta": 1.85,
+   "error": 0.079
+  },
+  "after_hours": {
+   "beta": 2.112,
+   "error": 0.323
+  }
+ },
+ "events": [
+  {
+   "key": "confirmed",
+   "title": "Affair confirmed, board opens investigation",
+   "minute0": "2026-11-09T04:00:00-05:00",
+   "car": -0.067223,
+   "low": -0.079285,
+   "high": -0.056204,
+   "days": 410,
+   "typical_size": 0.003036,
+   "p": 0.002433,
+   "scaled": -20.96,
+   "scaled_days": 395,
+   "scaled_p": 0.002525,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.056992,
+     "p": 0.002433
+    },
+    "-15 to 60": {
+     "car": -0.059118,
+     "p": 0.002433
+    },
+    "-15 to 240": {
+     "car": -0.075237,
+     "p": 0.002433
+    },
+    "0 to 30": {
+     "car": -0.068234,
+     "p": 0.002433
+    }
+   },
+   "mondays": {
+    "days": 79,
+    "p": 0.0125
+   },
+   "holm_p": 0.019465,
+   "scaled_holm_p": 0.020202,
+   "stands_out": true,
+   "speed": {
+    "50%": {
+     "minute": 1,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "90%": {
+     "minute": 19,
+     "low": 6.0,
+     "high": 19.0
+    }
+   }
+  },
+  {
+   "key": "ouster-report",
+   "title": "Report that the board was preparing to remove him",
+   "minute0": "2026-11-11T17:40:00-05:00",
+   "car": -0.031568,
+   "low": -0.035424,
+   "high": -0.027417,
+   "days": 407,
+   "typical_size": 0.000742,
+   "p": 0.004902,
+   "scaled": -33.41,
+   "scaled_days": 392,
+   "scaled_p": 0.005089,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.027005,
+     "p": 0.004902
+    },
+    "-15 to 60": {
+     "car": -0.028523,
+     "p": 0.004902
+    },
+    "-15 to 240": {
+     "car": -0.003616,
+     "p": 0.469287
+    },
+    "0 to 30": {
+     "car": -0.017997,
+     "p": 0.004902
+    }
+   },
+   "holm_p": 0.019608,
+   "scaled_holm_p": 0.020356,
+   "stands_out": true,
+   "speed": {
+    "50%": {
+     "minute": 1,
+     "low": -11.0,
+     "high": 1.0
+    },
+    "90%": {
+     "minute": 28,
+     "low": 18.75,
+     "high": 28.0
+    }
+   }
+  },
+  {
+   "key": "resignation",
+   "title": "Resignation announced",
+   "minute0": "2026-11-12T08:52:00-05:00",
+   "car": -0.046802,
+   "low": -0.050834,
+   "high": -0.042336,
+   "days": 410,
+   "typical_size": 0.001319,
+   "p": 0.002433,
+   "scaled": -33.646,
+   "scaled_days": 395,
+   "scaled_p": 0.002525,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.015456,
+     "p": 0.002433
+    },
+    "-15 to 60": {
+     "car": 0.012704,
+     "p": 0.170316
+    },
+    "-15 to 240": {
+     "car": 0.024277,
+     "p": 0.075426
+    },
+    "0 to 30": {
+     "car": -0.035121,
+     "p": 0.002433
+    }
+   },
+   "holm_p": 0.019465,
+   "scaled_holm_p": 0.020202,
+   "stands_out": true,
+   "speed": {
+    "50%": {
+     "minute": 19,
+     "low": 18.0,
+     "high": 19.0
+    },
+    "90%": {
+     "minute": 28,
+     "low": 28.0,
+     "high": 28.0
+    }
+   }
+  },
+  {
+   "key": "reinstatement",
+   "title": "Reinstated as CEO",
+   "minute0": "2026-11-23T08:57:00-05:00",
+   "car": 0.157325,
+   "low": 0.152529,
+   "high": 0.162481,
+   "days": 410,
+   "typical_size": 0.001413,
+   "p": 0.002433,
+   "scaled": 128.715,
+   "scaled_days": 395,
+   "scaled_p": 0.002525,
+   "other_windows": {
+    "-15 to 5": {
+     "car": 0.129684,
+     "p": 0.002433
+    },
+    "-15 to 60": {
+     "car": 0.164899,
+     "p": 0.002433
+    },
+    "-15 to 240": {
+     "car": 0.151053,
+     "p": 0.002433
+    },
+    "0 to 30": {
+     "car": 0.058141,
+     "p": 0.002433
+    }
+   },
+   "holm_p": 0.019465,
+   "scaled_holm_p": 0.020202,
+   "stands_out": true,
+   "speed": {
+    "50%": {
+     "minute": 0,
+     "low": -1.0,
+     "high": 0.0
+    },
+    "90%": {
+     "minute": 21,
+     "low": 17.450000000000003,
+     "high": 22.0
+    }
+   }
+  },
+  {
+   "key": "senate",
+   "title": "Senate Banking Committee hearing",
+   "minute0": "2026-12-03T10:00:00-05:00",
+   "car": -0.005643,
+   "low": -0.019535,
+   "high": 0.005793,
+   "days": 410,
+   "typical_size": 0.004555,
+   "p": 0.399027,
+   "scaled": -1.337,
+   "scaled_days": 395,
+   "scaled_p": 0.353535,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.000765,
+     "p": 0.854015
+    },
+    "-15 to 60": {
+     "car": 0.008971,
+     "p": 0.209246
+    },
+    "-15 to 240": {
+     "car": -0.002272,
+     "p": 0.80292
+    },
+    "0 to 30": {
+     "car": -0.005171,
+     "p": 0.272506
+    }
+   },
+   "holm_p": 0.399027,
+   "scaled_holm_p": 0.353535,
+   "stands_out": false,
+   "speed": null
+  },
+  {
+   "key": "delay-report",
+   "title": "Report that the quarterly filing would be late",
+   "minute0": "2026-12-04T08:58:00-05:00",
+   "car": -0.025256,
+   "low": -0.030766,
+   "high": -0.019348,
+   "days": 410,
+   "typical_size": 0.001679,
+   "p": 0.002433,
+   "scaled": -15.298,
+   "scaled_days": 395,
+   "scaled_p": 0.002525,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.026287,
+     "p": 0.002433
+    },
+    "-15 to 60": {
+     "car": -0.019193,
+     "p": 0.058394
+    },
+    "-15 to 240": {
+     "car": -0.022485,
+     "p": 0.097324
+    },
+    "0 to 30": {
+     "car": -0.020904,
+     "p": 0.002433
+    }
+   },
+   "holm_p": 0.019465,
+   "scaled_holm_p": 0.020202,
+   "stands_out": true,
+   "speed": {
+    "50%": {
+     "minute": 1,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "90%": {
+     "minute": 13,
+     "low": 8.0,
+     "high": 30.0
+    }
+   }
+  },
+  {
+   "key": "late-notice",
+   "title": "Company files its late-filing notice",
+   "minute0": "2026-12-04T16:45:00-05:00",
+   "car": -0.008491,
+   "low": -0.015178,
+   "high": -0.003648,
+   "days": 410,
+   "typical_size": 0.000901,
+   "p": 0.034063,
+   "scaled": -8.079,
+   "scaled_days": 395,
+   "scaled_p": 0.035354,
+   "other_windows": {
+    "-15 to 5": {
+     "car": -0.017324,
+     "p": 0.007299
+    },
+    "-15 to 60": {
+     "car": -0.019475,
+     "p": 0.009732
+    },
+    "-15 to 240": {
+     "car": -0.022725,
+     "p": 0.021951
+    },
+    "0 to 30": {
+     "car": -0.007174,
+     "p": 0.026764
+    }
+   },
+   "holm_p": 0.080292,
+   "scaled_holm_p": 0.070707,
+   "stands_out": false,
+   "speed": null
+  },
+  {
+   "key": "quarterly",
+   "title": "Delayed quarterly report filed",
+   "minute0": "2026-12-09T16:39:00-05:00",
+   "car": 0.010681,
+   "low": 0.003147,
+   "high": 0.014895,
+   "days": 410,
+   "typical_size": 0.00089,
+   "p": 0.026764,
+   "scaled": 15.591,
+   "scaled_days": 395,
+   "scaled_p": 0.017677,
+   "other_windows": {
+    "-15 to 5": {
+     "car": 0.021958,
+     "p": 0.002433
+    },
+    "-15 to 60": {
+     "car": 0.024074,
+     "p": 0.007299
+    },
+    "-15 to 240": {
+     "car": 0.018409,
+     "p": 0.031707
+    },
+    "0 to 30": {
+     "car": 0.009043,
+     "p": 0.017032
+    }
+   },
+   "holm_p": 0.080292,
+   "scaled_holm_p": 0.05303,
+   "stands_out": false,
+   "speed": null
+  }
+ ],
+ "stand_out": 5,
+ "joint": {
+  "average_percentile": 94.3,
+  "placements": 386,
+  "largest_moved": 79.99,
+  "p": 0.002584
+ },
+ "average_size": {
+  "value": 0.044124,
+  "low": 0.01749,
+  "high": 0.080958
+ }
+}
