@@ -12,7 +12,7 @@ after, including pre-market and after-hours trading, with the overall market tak
 
 ## What it found
 
-- **On the surprises, most of the move took one to five minutes.** On the reinstatement the price
+- **On the surprises, the sharpest move took one to five minutes.** On the reinstatement the price
   went from 136.0 to 149.7 in a single pre-market minute (08:55 on 2026-11-23) and reached 160.0
   four minutes later. The report of the late filing took about three minutes. News that broke
   over a weekend showed as a gap when trading reopened: Monday's first pre-market trade was 3.8%
@@ -86,10 +86,10 @@ it into eigenvalues and eigenvectors.
   first carries 43% of all variance and is the AI trade: every chip and hardware name loads on it
   about equally, the sector funds far less. The second sets the sector funds against the chip
   names, and the third sets the big platform companies apart.
-- **The prices draw three of the five groups and merge the other two.** With the first component taken out, what is left
+- **The prices match the five groups only in part.** With the first component taken out, what is left
   is a signed graph, split by spectral clustering with the signed Laplacian and k-means. Chip
-  designers and chip makers form one block, and hardware partners, customers (with XLC) and the
-  sector funds come out as picked. NVDA lands with AVGO, QCOM, ORCL and XLE, the tickers with no
+  designers and chip makers form one block, and hardware partners come out as picked, customers
+  (with XLC, without ORCL) and the sector funds nearly so. NVDA lands with AVGO, QCOM, ORCL and XLE, the tickers with no
   remaining correlation above 0.16. Adjusted Rand index against the hand-picked groups: 0.58.
 - **On the news days NVDA first moved alone, then with the rest.** Its average correlation with
   the other 30 was in the 21st to 26th percentile of ordinary days on the first three days of the
@@ -104,6 +104,22 @@ functions, each ticker's stored share of the bars that should exist, its least c
 its longest gap. No ticker is missing more than 2 of 4,644 bars.
 
 The rule is the dated amendment of 2026-12-15 in `idea-huang-spillover.md`.
+
+## Tested against two years of days
+
+Added on 2026-12-17 after a review found the tests above too generous: their windows overlap, come from
+24 days and are not matched on time of day. `paper.md` has the methods, results and limits.
+
+- **Five of the eight events stand out** from the same clock time on about 410 earlier days, with beta
+  fitted only on days before the story (Holm-adjusted p = 0.02 each, 0.003 for the eight together).
+  This replaces the "four of the eight" and its p = 0.006.
+- **Half of the 30-minute move came within about a minute** on four of those five. Ninety percent took
+  13 to 28 minutes.
+- **Volatility can be forecast a little better with more features.** Boosted trees beat the standard
+  linear benchmark (HAR) by about 3% out of sample, and ridge regression by about 6%.
+- **No lead or lag at five minutes.** NVDA's returns do not help predict its groups' next returns.
+- **The components hold, the groups only in part.** Three components stand out over 470 sessions and did
+  not change with the story. No hand-picked group comes out exactly in 97.5% of resamples.
 
 ## The record
 
@@ -123,6 +139,12 @@ price was read, with the outcome and later changes as dated amendments.
 | `huang_diffusion/spillover.py` | How the move reached other companies and sectors; writes `results/spillover.json` |
 | `huang_diffusion/structure.py` | Principal components and clusters of the 31 tickers' returns, and each news day against ordinary days; writes `results/structure.json` |
 | `huang_diffusion/coverage.py`, `coverage.sql` | How completely the regular-hours bars are stored, counted in SQL; writes `results/coverage.json` |
+| `paper.md`, `idea-huang-extensions.md` | The write-up of the four later studies, and their rule and outcomes |
+| `huang_diffusion/history.py`, `panel.py` | Two years of 1-minute bars in `data/history.sqlite`, and the arrays the four studies read |
+| `huang_diffusion/event_study.py` | Abnormal returns against the same clock time on earlier days; writes `results/event-study.json` |
+| `huang_diffusion/volatility.py` | Walk-forward volatility forecasts; writes `results/volatility.json` |
+| `huang_diffusion/network.py` | Granger tests and the spillover index; writes `results/network.json` |
+| `huang_diffusion/stability.py` | How firm the components and clusters are; writes `results/stability.json` |
 | `huang_diffusion/report.py` | Builds `report/index.html` from the result files and `report/template.html` |
 | `huang_diffusion/capture.py` | Stores minute bars from Yahoo Finance before they age out |
 | `huang_diffusion/settings.py` | Paths and trading hours shared by the above |
@@ -155,6 +177,8 @@ python -m venv .venv
 | `python -m huang_diffusion.spillover` | Measure the spread to other companies and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.structure` | Principal components and clusters of the 31 tickers, and rebuild the chart page (needs the stored prices) |
 | `python -m huang_diffusion.coverage` | Count missing regular-hours bars per ticker (needs the stored prices) |
+| `python -m huang_diffusion.history` | Download two years of 1-minute bars from Polygon.io. About an hour on the free plan; a rerun carries on where it stopped |
+| `python -m huang_diffusion.event_study` (or `volatility`, `network`, `stability`) | Run one of the four later studies (needs the two-year history) |
 | `python -m huang_diffusion.report` | Rebuild the chart page from the result files alone |
 
 Yahoo serves 1-minute bars for the latest 30 days and 5-minute bars for the latest 60 trading
