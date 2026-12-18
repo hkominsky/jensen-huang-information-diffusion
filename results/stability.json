@@ -1,0 +1,122 @@
+{
+ "note": "Rule: part 4 of idea-huang-extensions.md.",
+ "pre_story_sessions": 470,
+ "story_sessions": 28,
+ "change": {
+  "blocks": 443,
+  "blocks_not_overlapping": 16,
+  "smallest_p_not_overlapping": 0.0588,
+  "first_share_before": 0.4101,
+  "first_share_story": 0.5229,
+  "first_share_change": 0.1129,
+  "first_share_usual": [
+   -0.1627,
+   -0.0587,
+   0.4245
+  ],
+  "first_share_p": 0.105856,
+  "first_share_holm_p": 0.211712,
+  "turn": 0.035,
+  "turn_usual": [
+   0.0324,
+   0.0609,
+   0.181
+  ],
+  "turn_p": 0.943694,
+  "turn_holm_p": 0.943694
+ },
+ "eigenvalues": [
+  12.712,
+  3.925,
+  1.977,
+  1.017,
+  0.802,
+  0.764,
+  0.696,
+  0.664
+ ],
+ "shuffled_edge": [
+  1.133,
+  1.088,
+  1.073,
+  1.065,
+  1.056,
+  1.05,
+  1.044,
+  1.038
+ ],
+ "above_edge": 3,
+ "clusters": [
+  [
+   "NVDA",
+   "AVGO",
+   "TSM"
+  ],
+  [
+   "AMD",
+   "INTC",
+   "QCOM",
+   "MRVL",
+   "MU",
+   "ASML",
+   "AMAT",
+   "LRCX",
+   "KLAC"
+  ],
+  [
+   "SMCI",
+   "DELL",
+   "ANET",
+   "VRT",
+   "ORCL"
+  ],
+  [
+   "MSFT",
+   "META",
+   "GOOGL",
+   "AMZN",
+   "XLY",
+   "XLC"
+  ],
+  [
+   "XLF",
+   "XLV",
+   "XLE",
+   "XLI",
+   "XLP",
+   "XLU",
+   "XLB",
+   "XLRE"
+  ]
+ ],
+ "adjusted_rand": 0.5584,
+ "adjusted_rand_story": 0.5481,
+ "exact": {
+  "Chip designers": false,
+  "Chip makers": false,
+  "Hardware partners": false,
+  "Customers": false,
+  "Other sectors": false
+ },
+ "resamples": 200,
+ "adjusted_rand_range": [
+  0.5091,
+  0.5584,
+  0.6456
+ ],
+ "exact_share": {
+  "Chip designers": 0.0,
+  "Chip makers": 0.0,
+  "Hardware partners": 0.005,
+  "Customers": 0.0,
+  "Other sectors": 0.02
+ },
+ "exact_count_share": {
+  "0": 0.975,
+  "1": 0.025,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0
+ }
+}
