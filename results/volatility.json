@@ -1,0 +1,176 @@
+{
+ "note": "Rule: part 2 of idea-huang-extensions.md.",
+ "features": [
+  "last",
+  "today",
+  "slot_1",
+  "slot_5",
+  "slot_22",
+  "day_1",
+  "day_5",
+  "day_22",
+  "volume",
+  "last_move",
+  "market",
+  "related",
+  "related_spread",
+  "slot"
+ ],
+ "related_tickers": 30,
+ "half_hours": 5772,
+ "scored": {
+  "half_hours": 4199,
+  "sessions": 323,
+  "first": "2025-07-24",
+  "last": "2026-11-05"
+ },
+ "scores": {
+  "persistence": {
+   "qlike": 0.5532,
+   "r_squared": -0.0438,
+   "less_har": {
+    "value": 0.3896,
+    "low": 0.3578,
+    "high": 0.4236
+   }
+  },
+  "same half hour": {
+   "qlike": 0.3227,
+   "r_squared": 0.4098,
+   "less_har": {
+    "value": 0.159,
+    "low": 0.1165,
+    "high": 0.2116
+   }
+  },
+  "HAR": {
+   "qlike": 0.1636,
+   "r_squared": 0.7223
+  },
+  "ridge": {
+   "qlike": 0.154,
+   "r_squared": 0.74,
+   "less_har": {
+    "value": -0.0096,
+    "low": -0.0146,
+    "high": -0.0053
+   }
+  },
+  "trees": {
+   "qlike": 0.1584,
+   "r_squared": 0.7338,
+   "less_har": {
+    "value": -0.0053,
+    "low": -0.0099,
+    "high": -0.0008
+   }
+  }
+ },
+ "trees_beat_har": true,
+ "events": [
+  {
+   "key": "confirmed",
+   "half_hour": "2026-11-09T09:30:00-05:00",
+   "hours_after": 18.3,
+   "HAR": {
+    "volatility_ratio": 0.85,
+    "percentile": 38.4
+   },
+   "trees": {
+    "volatility_ratio": 1.196,
+    "percentile": 86.2
+   }
+  },
+  {
+   "key": "ouster-report",
+   "half_hour": "2026-11-12T09:30:00-05:00",
+   "hours_after": 15.83,
+   "HAR": {
+    "volatility_ratio": 1.37,
+    "percentile": 94.1
+   },
+   "trees": {
+    "volatility_ratio": 2.11,
+    "percentile": 99.4
+   }
+  },
+  {
+   "key": "resignation",
+   "half_hour": "2026-11-12T09:30:00-05:00",
+   "hours_after": 0.62,
+   "HAR": {
+    "volatility_ratio": 1.37,
+    "percentile": 94.1
+   },
+   "trees": {
+    "volatility_ratio": 2.11,
+    "percentile": 99.4
+   }
+  },
+  {
+   "key": "reinstatement",
+   "half_hour": "2026-11-23T09:30:00-05:00",
+   "hours_after": 0.54,
+   "HAR": {
+    "volatility_ratio": 0.719,
+    "percentile": 14.5
+   },
+   "trees": {
+    "volatility_ratio": 1.661,
+    "percentile": 97.8
+   }
+  },
+  {
+   "key": "senate",
+   "half_hour": "2026-12-03T10:00:00-05:00",
+   "hours_after": 0.0,
+   "HAR": {
+    "volatility_ratio": 1.445,
+    "percentile": 95.7
+   },
+   "trees": {
+    "volatility_ratio": 1.465,
+    "percentile": 96.2
+   }
+  },
+  {
+   "key": "delay-report",
+   "half_hour": "2026-12-04T09:30:00-05:00",
+   "hours_after": 0.53,
+   "HAR": {
+    "volatility_ratio": 0.617,
+    "percentile": 4.5
+   },
+   "trees": {
+    "volatility_ratio": 1.048,
+    "percentile": 71.4
+   }
+  },
+  {
+   "key": "late-notice",
+   "half_hour": "2026-12-07T09:30:00-05:00",
+   "hours_after": 64.75,
+   "HAR": {
+    "volatility_ratio": 0.757,
+    "percentile": 20.1
+   },
+   "trees": {
+    "volatility_ratio": 1.239,
+    "percentile": 89.2
+   }
+  },
+  {
+   "key": "quarterly",
+   "half_hour": "2026-12-10T09:30:00-05:00",
+   "hours_after": 16.84,
+   "HAR": {
+    "volatility_ratio": 0.659,
+    "percentile": 7.7
+   },
+   "trees": {
+    "volatility_ratio": 1.113,
+    "percentile": 79.1
+   }
+  }
+ ]
+}
